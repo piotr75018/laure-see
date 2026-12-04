@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Générateur de moules</title>
+<style>
+:root{
+  --fond:#fff; --texte:#111; --gris:#777; --filet:#d0d0d0; --accent:#c8502a; --clair:#f4f4f2;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--texte);font:15px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif}
+header{padding:20px 24px;border-bottom:1px solid var(--texte);display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
+header h1{font-size:20px;margin:0;font-weight:600}
+header p{margin:0;color:var(--gris);font-size:13px}
+main{display:grid;grid-template-columns:340px 1fr;min-height:calc(100vh - 70px)}
+@media (max-width:900px){main{grid-template-columns:1fr}}
+form{border-right:1px solid var(--filet);padding:16px 24px 40px}
+fieldset{border:0;border-top:1px solid var(--filet);margin:0 0 6px;padding:12px 0 4px}
+legend{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--gris);padding:0 6px 0 0}
+label{display:grid;grid-template-columns:1fr 92px;align-items:center;gap:8px;margin:6px 0;font-size:14px}
+label small{display:block;color:var(--gris);font-size:11.5px;line-height:1.3}
+input,select{font:inherit;width:100%;padding:5px 6px;border:1px solid #999;border-radius:0;background:#fff}
+select.large{grid-column:1/-1}
+.presets{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 8px}
+.presets button{font:inherit;font-size:12px;padding:3px 7px;border:1px solid var(--texte);background:#fff;cursor:pointer;border-radius:0}
+.presets button:hover{background:var(--texte);color:#fff}
+section.out{padding:16px 28px 60px;max-width:1000px}
+h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin:26px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--texte)}
+h2:first-child{margin-top:4px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td{border-bottom:1px solid var(--filet);padding:5px 8px 5px 0;vertical-align:top}
+td:first-child{color:var(--gris);width:46%}
+td b{font-variant-numeric:tabular-nums}
+.alertes div{border-left:3px solid var(--accent);padding:6px 10px;margin:6px 0;background:var(--clair);font-size:14px}
+.alertes div.ok{border-left-color:#3a7d44}
+.dl{display:grid;grid-template-columns:1fr auto;gap:0;border-top:1px solid var(--filet)}
+.dl > div{padding:8px 0;border-bottom:1px solid var(--filet)}
+.dl > div:nth-child(odd) small{display:block;color:var(--gris);font-size:12.5px}
+.dl button{font:inherit;font-size:13px;padding:6px 12px;border:1px solid var(--texte);background:var(--texte);color:#fff;cursor:pointer;border-radius:0;white-space:nowrap}
+.dl button:disabled{background:#fff;color:#aaa;border-color:#ccc;cursor:not-allowed}
+.actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.actions button{font:inherit;padding:8px 14px;border:1px solid var(--texte);background:#fff;cursor:pointer;border-radius:0}
+.actions button.prim{background:var(--accent);border-color:var(--accent);color:#fff}
+.legende{font-size:12px;color:var(--gris);margin-top:4px}
+.etape{display:flex;gap:10px;align-items:baseline;margin:10px 0 6px;min-height:44px;font-size:15px}
+.etape span:first-child{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:600;white-space:nowrap}
+.ctrl{display:flex;gap:6px;align-items:center}
+.ctrl button{font:inherit;font-size:13px;padding:5px 10px;border:1px solid var(--texte);background:#fff;cursor:pointer;border-radius:0}
+.ctrl button.prim{background:var(--texte);color:#fff;min-width:100px}
+.ctrl input{flex:1;accent-color:var(--accent)}
+#a3d{width:100%;display:block;border:1px solid var(--filet);background:#e6e3dc;cursor:grab;touch-action:none}
+#a3d:active{cursor:grabbing}
+@media print{
+  .ctrl{display:none}
+  form,.actions,.dl button{display:none}
+  main{display:block}
+  header{padding:0 0 8px}
+  section.out{padding:0}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Générateur de moules — plaques de plâtre</h1>
+  <p>Atelier Laure Sée · coffrage en moulinet réutilisable · tout fonctionne hors ligne</p>
+</header>
+<main>
+<form id="f" onsubmit="return false">
+  <fieldset>
+    <legend>Plaque</legend>
+    <div class="presets" id="presets"></div>
+    <label>Largeur (cm)<input id="W" type="number" step="0.1" min="5" value="16"></label>
+    <label>Hauteur (cm)<input id="H" type="number" step="0.1" min="5" value="22"></label>
+    <label>Épaisseur (cm)<input id="T" type="number" step="0.1" min="0.8" value="3"></label>
+  </fieldset>
+  <fieldset>
+    <legend>Coffrage (planches mélaminées)</legend>
+    <label><span>Épaisseur des planches (mm)<small>à mesurer au pied à coulisse</small></span><input id="e" type="number" step="0.1" min="5" value="18"></label>
+    <label><span>Hauteur des rives (cm)</span><input id="Hr" type="number" step="0.5" min="3" value="8"></label>
+    <label><span>Longueur des rives du kit (cm)<small>les 4 rives sont identiques</small></span><input id="Lk" type="number" step="1" min="20" value="120"></label>
+    <label><span>Marge de la feuille (mm)<small>la feuille dépasse sous les rives ; 0 = bord à bord</small></span><input id="m" type="number" step="1" min="0" value="15"></label>
+  </fieldset>
+  <fieldset>
+    <legend>Plâtre</legend>
+    <label><span>Eau pour 100 g de plâtre (g)<small>voir la fiche technique du plâtre</small></span><input id="ep" type="number" step="1" min="15" value="32"></label>
+    <label><span>Marge de gâchée (%)</span><input id="pm" type="number" step="1" min="0" value="10"></label>
+  </fieldset>
+  <fieldset>
+    <legend>Accroche au dos</legend>
+    <label><span>Nombre d'inserts</span>
+      <select id="na"><option value="auto">auto</option><option value="0">aucun</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label>
+    <label><span>Distance au bord du haut (cm)<small>vide = automatique</small></span><input id="da" type="number" step="0.5" min="2" placeholder="auto"></label>
+  </fieldset>
+  <fieldset>
+    <legend>Imprimante 3D</legend>
+    <label><span>Plateau X (mm)</span><input id="bx" type="number" step="1" min="100" value="220"></label>
+    <label><span>Plateau Y (mm)</span><input id="by" type="number" step="1" min="100" value="220"></label>
+    <label><span>Jeu des rainures (mm)<small>augmenter si ça force</small></span><input id="jeu" type="number" step="0.1" min="0" value="0.5"></label>
+    <label><span>Dépouille du cadre imprimé (°)</span><input id="dep" type="number" step="0.5" min="0" max="10" value="2"></label>
+  </fieldset>
+</form>
+
+<section class="out">
+  <h2>Le montage en 3D</h2>
+  <div class="anim">
+    <canvas id="a3d"></canvas>
+    <div class="legende">Glisser pour tourner · molette pour zoomer · double-clic pour recadrer. Gris : rives mélaminées · orange : cavaliers et inserts imprimés · bleu : pâte à modeler.</div>
+    <div class="etape"><span id="aNum">1/8</span><span id="aTxt"></span></div>
+    <div class="ctrl">
+      <button type="button" id="aPrev" title="Étape précédente">◀</button>
+      <button type="button" id="aPlay" class="prim">▶ Lecture</button>
+      <button type="button" id="aNext" title="Étape suivante">▶▶</button>
+      <input type="range" id="aPos" min="0" max="1000" value="0">
+    </div>
+  </div>
+
+  <h2>Alertes</h2>
+  <div class="alertes" id="alertes"></div>
+
+  <h2>Fiche de fabrication</h2>
+  <table id="fiche"></table>
+
+  <h2>Fichiers 3D à imprimer (STL)</h2>
+  <div class="dl" id="dl"></div>
+
+  <div class="actions">
+    <button class="prim" onclick="window.print()">Imprimer la fiche</button>
+  </div>
+</section>
+</main>
+
+<script>
+"use strict";
+/* ============ PRÉRÉGLAGES ============ */
+const PRESETS = [
+  ["16×22 (couleurs fantômes)",16,22,3],
+  ["A5",14.8,21,2.5],["A4",21,29.7,3],["A3",29.7,42,3],
+  ["30×40",30,40,3],["40×50",40,50,3.5],["50×65 raisin",50,65,3.5],
+  ["Grand aigle 75×105",75,105,4]
+];
+const pdiv = document.getElementById("presets");
+for (const [n,w,h,t] of PRESETS){
+  const b=document.createElement("button"); b.type="button"; b.textContent=n;
+  b.onclick=()=>{ val("W",w); val("H",h); val("T",t); update(); };
+  pdiv.appendChild(b);
+}
+function val(id,v){ const el=document.getElementById(id); if(v===undefined) return parseFloat(el.value); el.value=v; }
+function fmt(x,d=1){ return (Math.round(x*10**d)/10**d).toLocaleString("fr-FR"); }
+
+/* ============ GÉOMÉTRIE 3D ============ */
+// Solide défini par une suite de boîtes ajoutées / retirées, maillé sur une grille non uniforme
+// -> maillage fermé, sans recouvrement (étanche pour le trancheur).
+function voxelMesh(ops){
+  const ax=[new Set(),new Set(),new Set()];
+  for(const o of ops) for(let i=0;i<3;i++){ ax[i].add(o.a[i]); ax[i].add(o.b[i]); }
+  const g=ax.map(s=>[...s].sort((p,q)=>p-q));
+  const n=g.map(a=>a.length-1);
+  const filled=new Uint8Array(n[0]*n[1]*n[2]);
+  const id=(i,j,k)=>(i*n[1]+j)*n[2]+k;
+  for(let i=0;i<n[0];i++){const cx=(g[0][i]+g[0][i+1])/2;
+   for(let j=0;j<n[1];j++){const cy=(g[1][j]+g[1][j+1])/2;
+    for(let k=0;k<n[2];k++){const cz=(g[2][k]+g[2][k+1])/2;
+      let v=0;
+      for(const o of ops){
+        if(cx>o.a[0]&&cx<o.b[0]&&cy>o.a[1]&&cy<o.b[1]&&cz>o.a[2]&&cz<o.b[2]) v=o.sub?0:1;
+      }
+      filled[id(i,j,k)]=v;
+  }}}
+  const isF=(i,j,k)=> i>=0&&j>=0&&k>=0&&i<n[0]&&j<n[1]&&k<n[2]&&filled[id(i,j,k)]===1;
+  const tris=[];
+  for(let i=0;i<n[0];i++)for(let j=0;j<n[1];j++)for(let k=0;k<n[2];k++){
+    if(!isF(i,j,k)) continue;
+    const x0=g[0][i],x1=g[0][i+1],y0=g[1][j],y1=g[1][j+1],z0=g[2][k],z1=g[2][k+1];
+    if(!isF(i+1,j,k)) quad(tris,[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1],[1,0,0]);
+    if(!isF(i-1,j,k)) quad(tris,[x0,y0,z0],[x0,y1,z0],[x0,y1,z1],[x0,y0,z1],[-1,0,0]);
+    if(!isF(i,j+1,k)) quad(tris,[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1],[0,1,0]);
+    if(!isF(i,j-1,k)) quad(tris,[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],[0,-1,0]);
+    if(!isF(i,j,k+1)) quad(tris,[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],[0,0,1]);
+    if(!isF(i,j,k-1)) quad(tris,[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[0,0,-1]);
+  }
+  return tris;
+}
+function sub3(a,b){return[a[0]-b[0],a[1]-b[1],a[2]-b[2]];}
+function cross(a,b){return[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];}
+function dot(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2];}
+function quad(t,p0,p1,p2,p3,nrm){
+  const c=cross(sub3(p1,p0),sub3(p2,p0));
+  if(dot(c,nrm)>=0){ t.push([p0,p1,p2],[p0,p2,p3]); }
+  else { t.push([p0,p2,p1],[p0,p3,p2]); }
+}
+function box(x0,x1,y0,y1,z0,z1,sub=false){return{a:[Math.min(x0,x1),Math.min(y0,y1),Math.min(z0,z1)],b:[Math.max(x0,x1),Math.max(y0,y1),Math.max(z0,z1)],sub};}
+function transform(tris,f){return tris.map(t=>t.map(f));}
+function volume(tris){let v=0;for(const[a,b,c]of tris)v+=dot(a,cross(b,c));return v/6;}
+function toFloor(tris){ // pose sur le plateau (z min = 0), centre en X/Y
+  let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];
+  for(const t of tris)for(const p of t)for(let i=0;i<3;i++){mn[i]=Math.min(mn[i],p[i]);mx[i]=Math.max(mx[i],p[i]);}
+  const cx=(mn[0]+mx[0])/2,cy=(mn[1]+mx[1])/2;
+  return transform(tris,p=>[p[0]-cx,p[1]-cy,p[2]-mn[2]]);
+}
+function bbox(tris){let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];
+  for(const t of tris)for(const p of t)for(let i=0;i<3;i++){mn[i]=Math.min(mn[i],p[i]);mx[i]=Math.max(mx[i],p[i]);}
+  return mx.map((v,i)=>v-mn[i]);}
+
+/* --- Cavalier d'angle ---
+   Repère d'utilisation, vu de dessus : la rive B court selon X (face intérieure en y=0),
+   la rive A court selon +Y, occupe x∈[0,s] et son bout bute contre B. Le vide du moule est en x<0, y>0.
+   Les 4 angles du moulinet sont identiques (symétrie de rotation). */
+function cavalier(p, impression=true){
+  const s=p.e+p.jeu, w=5, tp=5, D=25, LB1=45, LB2=45, LA=65;
+  const ops=[
+    box(-LB1, s+LB2, -s-w, w, 0, D+tp),
+    box(-w, s+w, -s-w, LA, 0, D+tp),
+    box(-LB1-1, s+LB2+1, -s, 0, -1, D, true),       // rainure de B
+    box(0, s, -1, LA+1, -1, D, true)                // rainure de A (s'arrête sur B)
+  ];
+  let t=voxelMesh(ops);
+  if(!impression) return t; // repère d'utilisation (mm), rainures vers le bas
+  // rotation de 180° autour de X pour imprimer plateau en bas, rainures vers le haut (conserve le sens)
+  t=transform(t,q=>[q[0],-q[1],-q[2]]);
+  return toFloor(t);
+}
+/* --- Insert d'accroche « trou de serrure » (noyé dans le dos, perdu) ---
+   Repère d'impression : z=0 = fond (côté plâtre profond), z=Ht = face affleurante au dos de la plaque.
+   La fente s'étend vers +Y = vers le HAUT de l'image. */
+function insert(){
+  const t3=1.6, t2=4.5, t1=2.5, Ht=t3+t2+t1, Ls=14, E=11, sl=5.6;
+  const yTop=E/2+Ls;
+  const ops=[
+    box(-14,14,-E/2-8.5,yTop+8.5,0,t3+t2),               // corps profond (plus large = verrou)
+    box(-11,11,-E/2-5.5,yTop+5.5,0,Ht),                  // corps complet jusqu'à la surface
+    box(-27,27,(yTop-E/2)/2-6,(yTop-E/2)/2+6,0,t3+t2),   // ailettes d'ancrage
+    box(-24,-18,(yTop-E/2)/2-3,(yTop-E/2)/2+3,-1,Ht+1,true), // trous dans les ailettes
+    box(18,24,(yTop-E/2)/2-3,(yTop-E/2)/2+3,-1,Ht+1,true),
+    box(-E/2,E/2,-E/2,yTop,t3,t3+t2,true),               // chambre de la tête de vis
+    box(-E/2,E/2,-E/2,E/2,t3,Ht+1,true),                 // entrée
+    box(-sl/2,sl/2,-E/2,yTop,t3,Ht+1,true),              // fente
+    box(-1.5,1.5,yTop+5.5-1.5,yTop+5.5+1,Ht-1.2,Ht+1,true) // encoche repère « HAUT »
+  ];
+  return {tris:toFloor(voxelMesh(ops)), ep:Ht};
+}
+/* --- Pige de niveau : se pose à cheval sur une rive, sa pointe indique le niveau du plâtre --- */
+function pige(p){
+  const s=p.e+p.jeu, w=5, drop=(p.Hr-p.T)*10, L=25;
+  const ops=[
+    box(-w-L-w, s+w, 0, w, 0, 12),          // barre supérieure
+    box(-w, 0, -15, 0, 0, 12),              // jambe côté moule
+    box(s, s+w, -15, 0, 0, 12),             // jambe extérieure
+    box(-w-L-w, -w-L, -drop, 0, 0, 12),     // doigt jusqu'au niveau du plâtre
+  ];
+  return toFloor(voxelMesh(ops)); // profil dans XY, épaisseur 12 mm en Z : s'imprime à plat
+}
+/* --- Cadre imprimé d'une pièce (petits formats), avec dépouille ---
+   Profil (d = décalage vers l'extérieur depuis le bord de la plaque, z) balayé autour du rectangle. */
+function cadre(p){
+  const W=p.W*10,H=p.H*10,h=p.T*10+5,ta=Math.tan(p.dep*Math.PI/180);
+  const paroi=3, F=8, fh=1.6, Do=h*ta+paroi;
+  const prof=[[0,0],[Math.max(F,Do+4),0],[Math.max(F,Do+4),fh],[Do,fh],[Do,h],[h*ta,h]];
+  const corners=[[1,1],[-1,1],[-1,-1],[1,-1]];
+  const loops=prof.map(([d,z])=>corners.map(([sx,sy])=>[sx*(W/2+d),sy*(H/2+d),z]));
+  const tris=[];
+  for(let a=0;a<prof.length;a++){
+    const L0=loops[a],L1=loops[(a+1)%prof.length];
+    for(let c=0;c<4;c++){
+      const c1=(c+1)%4;
+      tris.push([L0[c],L0[c1],L1[c1]],[L0[c],L1[c1],L1[c]]);
+    }
+  }
+  const t = volume(tris)<0 ? tris.map(([a,b,c])=>[a,c,b]) : tris;
+  return toFloor(t);
+}
+/* --- Export STL binaire --- */
+function stlBlob(tris,name){
+  const buf=new ArrayBuffer(84+50*tris.length), dv=new DataView(buf);
+  const hdr=("Generateur de moules - "+name).slice(0,79);
+  for(let i=0;i<hdr.length;i++) dv.setUint8(i,hdr.charCodeAt(i)&127);
+  dv.setUint32(80,tris.length,true);
+  let o=84;
+  for(const [a,b,c] of tris){
+    let nn=cross(sub3(b,a),sub3(c,a)); const l=Math.hypot(...nn)||1; nn=nn.map(v=>v/l);
+    for(const v of [nn,a,b,c]) for(let i=0;i<3;i++){ dv.setFloat32(o,v[i],true); o+=4; }
+    dv.setUint16(o,0,true); o+=2;
+  }
+  return new Blob([buf],{type:"model/stl"});
+}
+function telecharger(tris,name){
+  const url=URL.createObjectURL(stlBlob(tris,name));
+  const a=document.createElement("a"); a.href=url; a.download=name; document.body.appendChild(a); a.click();
+  setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},1000);
+}
+
+/* ============ CALCULS ============ */
+const OV=8; // dépassement des rives au-delà de l'angle (cm) pour poser le cavalier
+function params(){
+  return {W:val("W"),H:val("H"),T:val("T"),e:val("e"),Hr:val("Hr"),Lk:val("Lk"),m:val("m"),
+    ep:val("ep"),pm:val("pm"),bx:val("bx"),by:val("by"),jeu:val("jeu"),dep:val("dep"),
+    na:document.getElementById("na").value, da:val("da")};
+}
+function calc(p){
+  const r={}; const ecm=p.e/10;
+  r.rLong = p.W + ecm + OV;  // rives Sud/Nord
+  r.rCourt= p.H + ecm + OV;  // rives Est/Ouest
+  r.rMin  = Math.max(p.W,p.H) + ecm + OV;
+  r.diag  = Math.hypot(p.W,p.H);
+  r.plateauX = p.W + 2*(ecm+OV); r.plateauY = p.H + 2*(ecm+OV);
+  r.feuilleX = p.W + 2*p.m/10; r.feuilleY = p.H + 2*p.m/10;
+  r.vol = p.W*p.H*p.T; // cm3
+  const ratio=p.ep/100, dens=(1+ratio)/(1/2.7+ratio); // densité de la gâchée (g/cm3)
+  r.dens=dens;
+  r.masseGachee = r.vol*dens*(1+p.pm/100);
+  r.platre = r.masseGachee/(1+ratio); r.eau = r.platre*ratio;
+  r.poids = r.vol*dens/1000; // kg (approx., le plâtre sec est un peu plus léger)
+  r.maxFormat = p.Lk - ecm - OV;
+  // accroches
+  let n = p.na==="auto" ? (p.W<20 ? 1 : (p.W<=60 ? 2 : 3)) : parseInt(p.na);
+  if(p.na==="auto" && r.poids>25) n=Math.max(n,3);
+  r.nAcc=n;
+  r.dAcc = isNaN(p.da) ? Math.max(3, Math.min(p.H*0.18, 12)) : p.da;
+  r.xAcc=[]; for(let i=0;i<n;i++) r.xAcc.push(n===1? p.W/2 : p.W*(0.2+0.6*i/(n-1)));
+  r.cadreX=p.W*10+2*Math.max(8,(p.T*10+5)*Math.tan(p.dep*Math.PI/180)+3+4);
+  r.cadreY=p.H*10+2*Math.max(8,(p.T*10+5)*Math.tan(p.dep*Math.PI/180)+3+4);
+  r.cadreOK = (r.cadreX<=p.bx-4 && r.cadreY<=p.by-4) || (r.cadreY<=p.bx-4 && r.cadreX<=p.by-4);
+  return r;
+}
+
+/* ============ AFFICHAGE ============ */
+function update(){
+  const p=params(), r=calc(p);
+  // alertes
+  const al=[];
+  if([p.W,p.H,p.T,p.e,p.Hr].some(v=>!(v>0))) al.push(["Une des dimensions est vide ou nulle.",0]);
+  if(r.rMin>p.Lk) al.push([`Les rives du kit (${fmt(p.Lk,0)} cm) sont trop courtes pour ce format : il faut au moins ${fmt(r.rMin)} cm.`,0]);
+  const marge=(p.Hr-p.T)*10;
+  if(marge<30) al.push([`Rives trop basses : il faut au moins 3 cm entre le plâtre et le haut des rives pour les cavaliers (actuellement ${fmt(marge/10)} cm). Augmentez la hauteur des rives à ${fmt(p.T+3)} cm ou plus.`,0]);
+  if(r.nAcc>0 && p.T<2) al.push(["Plaque de moins de 2 cm : l'insert d'accroche (9 mm de profondeur) risque de marquer la face image. Préférez une plaque plus épaisse ou une accroche collée.",0]);
+  if(r.poids>15) al.push([`Plaque lourde (≈ ${fmt(r.poids)} kg) : armez le plâtre (filasse ou toile de jute dans la masse) et testez la tenue des inserts avant d'accrocher au mur. Au-delà de 20 kg, prévoyez plutôt un tasseau ou un rail d'accrochage.`,0]);
+  if(Math.max(p.W,p.H)>50 && p.T<3.5) al.push(["Grand format peu épais : risque de casse au démoulage. 3,5 à 4 cm d'épaisseur et une armature sont conseillés.",0]);
+  if(r.cadreOK) al.push(["Ce format tient sur le plateau de l'imprimante : vous pouvez aussi imprimer un cadre d'une seule pièce (voir les fichiers 3D).",1]);
+  if(!al.some(a=>a[1]===0)) al.unshift(["Aucun problème détecté pour ce format.",1]);
+  document.getElementById("alertes").innerHTML=al.map(([t,ok])=>`<div class="${ok?'ok':''}">${t}</div>`).join("");
+
+  // fiche
+  const rows=[
+    ["<b>1. Feuille imprimée</b>",""],
+    ["Format de la feuille",`<b>${fmt(r.feuilleX)} × ${fmt(r.feuilleY)} cm</b>`],
+    ["Image",`${fmt(p.W)} × ${fmt(p.H)} cm, centrée${p.m>0?`, ${fmt(p.m,0)} mm de marge tout autour (imprimer des traits de coupe à l'angle de l'image)`:" (bord à bord)"}`],
+    ["Sens",`Imprimer <b>en miroir</b> (le transfert inverse gauche/droite) — à vérifier selon votre habitude`],
+    ["<b>2. Coffrage</b>",""],
+    ["Dimensions intérieures",`<b>${fmt(p.W)} × ${fmt(p.H)} cm</b>`],
+    ["Contrôle d'équerre",`les deux diagonales intérieures doivent mesurer <b>${fmt(r.diag)} cm</b>`],
+    ["Rives (kit)",`4 planches mélaminées identiques : <b>${fmt(p.Lk,0)} × ${fmt(p.Hr)} cm</b>, ép. ${fmt(p.e)} mm (format max. du kit : ${fmt(r.maxFormat)} cm de côté)`],
+    ["Plateau",`surface plane d'au moins <b>${fmt(Math.ceil(r.plateauX))} × ${fmt(Math.ceil(r.plateauY))} cm</b> (table ou panneau mélaminé)`],
+    ["Hauteur de coulée",`le plâtre arrive à <b>${fmt(p.Hr-p.T)} cm sous le haut des rives</b> (pointe de la pige)`],
+    ["<b>3. Plâtre</b>",""],
+    ["Volume de la plaque",`${fmt(r.vol/1000,2)} litre(s)`],
+    ["Plâtre en poudre",`<b>${fmt(r.platre/1000,2)} kg</b> (marge de ${fmt(p.pm,0)} % incluse)`],
+    ["Eau",`<b>${fmt(r.eau/1000,2)} kg ≈ ${fmt(r.eau/1000,2)} L</b>`],
+    ["Poids de la plaque",`≈ ${fmt(r.poids,1)} kg`],
+    ["<b>4. Accroche</b>",""],
+    ["Inserts",r.nAcc? `<b>${r.nAcc}</b>, à enfoncer dans le dos quand le plâtre devient crémeux` : "aucun"],
+  ];
+  if(r.nAcc){
+    rows.push(["Position",`à <b>${fmt(r.dAcc)} cm</b> de la rive marquée HAUT ; centres à ${r.xAcc.map(x=>fmt(x)+" cm").join(", ")} de la rive gauche (vue de dessus)`]);
+    rows.push(["Sens","la fente étroite (petite encoche) tournée vers la rive HAUT"]);
+    rows.push(["Vis au mur","tête ronde ou fraisée Ø ≤ 10 mm, tige Ø ≤ 5 mm (ex. vis 4 × 40), qui dépasse du mur de 5 mm"]);
+  }
+  document.getElementById("fiche").innerHTML=rows.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join("");
+
+  // téléchargements
+  const dl=[
+    ["cavalier","Cavalier d'angle — <b>×4</b>",`Tient deux rives à l'équerre. Imprimer tel quel (rainures vers le haut), PETG ou PLA, 3 périmètres, 20 % de remplissage. Rainures de ${fmt(p.e+p.jeu)} mm pour planches de ${fmt(p.e)} mm.`,true],
+    ["pige","Pige de niveau — <b>×1 ou 2</b>",`À cheval sur une rive, sa pointe descend à ${fmt(p.Hr-p.T)} cm : coulez jusqu'à ce que le plâtre l'effleure. Imprimer à plat.`,true],
+    ["insert",`Insert d'accroche — <b>×${r.nAcc||0}</b>`,"Trou de serrure noyé dans le dos de la plaque. PETG de préférence, 100 % de remplissage. Imprimer tel quel.",r.nAcc>0],
+    ["cadre","Cadre d'une pièce (petits formats)",r.cadreOK?`Remplace rives + cavaliers pour ce format : ${fmt(r.cadreX,0)} × ${fmt(r.cadreY,0)} mm, dépouille ${fmt(p.dep)}°.`:`Ne tient pas sur le plateau (${fmt(r.cadreX,0)} × ${fmt(r.cadreY,0)} mm nécessaires) : utilisez les rives.`,r.cadreOK],
+  ];
+  const box=document.getElementById("dl");
+  box.innerHTML=dl.map(([k,t,d,ok])=>`<div>${t}<small>${d}</small></div><div><button data-k="${k}" ${ok?"":"disabled"}>Télécharger .stl</button></div>`).join("");
+  box.querySelectorAll("button").forEach(b=>b.onclick=()=>exporter(b.dataset.k));
+}
+function exporter(k){
+  const p=params(); const e=String(p.e).replace(".",",");
+  if(k==="cavalier") telecharger(cavalier(p),`cavalier-angle_planche-${e}mm_x4.stl`);
+  if(k==="pige") telecharger(pige(p),`pige-niveau_rives-${p.Hr}cm_plaque-${p.T}cm.stl`);
+  if(k==="insert") telecharger(insert().tris,`insert-accroche-trou-de-serrure.stl`);
+  if(k==="cadre") telecharger(cadre(p),`cadre-${p.W}x${p.H}x${p.T}cm_depouille-${p.dep}deg.stl`);
+}
+
+/* ============ ANIMATION DU PROCÉDÉ ============
+   Chaque image est recalculée à partir des données du formulaire (rendu 3D maison : quelques millisecondes). */
+const A={t:0,playing:false,last:0,steps:[],p:null,r:null};
+function etapes(p,r){
+  const s=[
+    [1.6,`La feuille imprimée est posée sur la table, <b>encre vers le haut</b>. L'image est imprimée en miroir.`],
+    [2.0,`Les 4 rives glissent en moulinet jusqu'aux cotes intérieures : <b>${fmt(p.W)} × ${fmt(p.H)} cm</b>.`],
+    [1.6,`Les 4 cavaliers se posent sur les angles. Vérifier l'équerre : diagonales = <b>${fmt(r.diag)} cm</b>.`],
+    [1.4,`Boudin de pâte à modeler au pied des rives et dans les angles, démoulant sur les faces intérieures.`],
+    [2.6,`Coulée : <b>${fmt(r.platre/1000,2)} kg de plâtre</b> dans <b>${fmt(r.eau/1000,2)} L d'eau</b>, jusqu'à la pointe de la pige (<b>${fmt(p.T)} cm</b>).`],
+    [1.6, r.nAcc?`Plâtre crémeux : on enfonce <b>${r.nAcc} insert${r.nAcc>1?"s":""}</b> à ${fmt(r.dAcc)} cm de la rive HAUT, encoche vers le haut.`:`Pas d'insert d'accroche : on laisse prendre.`],
+    [1.8,`Après la prise : on retire les cavaliers et on écarte les rives.`],
+    [2.2,`On retourne la plaque et on décolle la feuille : l'image est <b>à l'endroit</b>. Plaque ≈ ${fmt(r.poids,1)} kg.`],
+  ];
+  return s;
+}
+const ease=k=>k<0?0:k>1?1:k*k*(3-2*k);
+function etat(t){ // renvoie l'étape et la progression 0..1 dans l'étape
+  let acc=0; for(let i=0;i<A.steps.length;i++){ const d=A.steps[i][0]; if(t<acc+d) return [i,(t-acc)/d]; acc+=d; }
+  return [A.steps.length-1,1];
+}
+const total=()=>A.steps.reduce((a,s)=>a+s[0],0);
+function animFrame(){
+  const p=A.p, r=A.r; if(!p) return;
+  const [i,k0]=etat(A.t), k=ease(k0);
+  const ph=(n)=> i<n?0 : i>n?1 : k;          // 0 avant l'étape n, monte pendant, 1 après
+  const rivesIn=ph(1), cav=ph(2)*(1-ph(6)), joint=ph(3)*(1-ph(6)), platre=ph(4), ins=ph(5), ouvre=ph(6), flip=ph(7);
+  const pige= i===4 ? Math.min(1,k0*4)*(k0>0.85?(1-k0)/0.15:1) : 0;
+  const W=p.W, H=p.H, loin=Math.max(W,H)*0.6+10;
+  const decal=(1-rivesIn)*loin + ouvre*(OV+3);
+  rendu3d(p,r,{rivesIn,cav,joint,platre,ins,ouvre,flip,pige,decal,i,k0});
+
+  document.getElementById("aNum").textContent=`${i+1}/${A.steps.length}`;
+  document.getElementById("aTxt").innerHTML=A.steps[i][1];
+  document.getElementById("aPos").value=Math.round(A.t/total()*1000);
+}
+/* ============ VUE 3D ============
+   Petit moteur de rendu maison (tampon de profondeur sur un canvas), sans bibliothèque : fonctionne hors ligne. */
+const V3={yaw:-2.2,pitch:0.62,zoom:1,drag:null,cav:null,cavKey:""};
+const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const COL={table:hex("#b9ad98"),feuille:hex("#fbfbfb"),rive:hex("#7a7a7a"),cav:hex("#c8502a"),platre:hex("#f4f2ec"),
+  joint:hex("#6b8fb3"),pige:hex("#222222"),ins:hex("#c8502a")};
+const G=[hex("#9fb8a5"),hex("#e8ebe6"),hex("#9a9a96")];
+function imgCol(u,v){ // dégradé de l'image (u gauche→droite, v haut→bas, vue à l'endroit)
+  const t=Math.max(0,Math.min(1,(u+v)/2));
+  const [a,b,f]= t<0.55 ? [G[0],G[1],t/0.55] : [G[1],G[2],(t-0.55)/0.45];
+  return a.map((x,j)=>x+(b[j]-x)*f);
+}
+function rendu3d(p,r,st){
+  const cv=document.getElementById("a3d");
+  const cw=cv.clientWidth||700, ch=Math.round(Math.min(cw*0.62, 560));
+  const dpr=Math.min(1.5,window.devicePixelRatio||1);
+  if(cv.width!==Math.round(cw*dpr)||cv.height!==Math.round(ch*dpr)){ cv.width=Math.round(cw*dpr); cv.height=Math.round(ch*dpr); cv.style.height=ch+"px"; }
+  const Wp=cv.width,Hp=cv.height, ctx=cv.getContext("2d");
+  const e=p.e/10,W=p.W,H=p.H,Hr=p.Hr,T=p.T,m=p.m/10,L=p.Lk, d=st.decal;
+  const obj=[]; // {t:triangles, c:couleur | cv:couleurs par sommet}
+  const B=(x0,x1,y0,y1,z0,z1)=>voxelMesh([box(x0,x1,y0,y1,z0,z1)]);
+  const ajout=(t,c,fc,xf)=>{ const cvv=fc? t.map(tr=>{const n=cross(sub3(tr[1],tr[0]),sub3(tr[2],tr[0]));return tr.map(q=>fc(q,n));}) : null; if(xf) t=transform(t,xf); obj.push({t,c,cv:cvv}); };
+  const marge=e+OV+6;
+  ajout(B(-marge,W+marge,-marge,H+marge,-2,0),COL.table);
+  // feuille + image imprimée en miroir
+  if(st.flip===0){
+    ajout(B(-m,W+m,-m,H+m,0,0.04),COL.feuille);
+    ajout(B(0,W,0,H,0.04,0.08),null,(q,n)=> n[2]>0 ? imgCol(1-q[0]/W,1-q[1]/H) : COL.feuille);
+  }
+  // rives en moulinet
+  for(const [x0,x1,y0,y1] of [[0,L,-e-d,-d],[W+d,W+d+e,0,L],[W-L,W,H+d,H+e+d],[-e-d,-d,H-L,H]])
+    ajout(B(x0,x1,y0,y1,0.08,Hr),COL.rive);
+  // joint de pâte à modeler
+  if(st.joint>0.02){ const j=0.7*st.joint;
+    ajout(B(-e-j,W+e+j,-e-j,-e,0.08,j),COL.joint); ajout(B(-e-j,W+e+j,H+e,H+e+j,0.08,j),COL.joint);
+    ajout(B(-e-j,-e,-e,H+e,0.08,j),COL.joint); ajout(B(W+e,W+e+j,-e,H+e,0.08,j),COL.joint); }
+  // cavaliers (vraie géométrie, posés à cheval sur les rives)
+  if(st.cav>0.02){
+    const key=p.e+"|"+p.jeu; if(V3.cavKey!==key){ V3.cav=cavalier(p,false).map(t=>t.map(q=>q.map(v=>v/10))); V3.cavKey=key; }
+    const z0=Hr-2.5+(1-st.cav)*8;
+    for(const [ox,oy,q] of [[W,0,0],[W,H,1],[0,H,2],[0,0,3]])
+      ajout(V3.cav,COL.cav,null,v=>{ let [x,y]=[v[0],v[1]]; for(let n=0;n<q;n++)[x,y]=[-y,x]; return [ox+x,oy+y,z0+v[2]]; });
+  }
+  // plâtre (+ inserts) avec retournement autour d'un axe parallèle à Y
+  if(st.platre>0.005){
+    const zt=0.09+Math.max(0.05,T*st.platre), th=Math.PI*st.flip, lev=Math.sin(Math.PI*st.flip)*(W/2+T+2), zc=0.09+T/2; // se soulève, tourne, se repose image dessus
+    const xf=v=>{ const dx=v[0]-W/2, dz=v[2]-zc; return [W/2+dx*Math.cos(th)-dz*Math.sin(th), v[1], zc+lev+dx*Math.sin(th)+dz*Math.cos(th)]; };
+    ajout(B(0,W,0,H,0.09,zt),null,(q,n)=> n[2]<0 ? imgCol(1-q[0]/W,1-q[1]/H) : COL.platre, xf);
+    if(st.ins>0.02) for(const x of r.xAcc){ const up=(1-st.ins)*5, y=H-r.dAcc;
+      ajout(B(x-1.1,x+1.1,y-1.9,y+1.9,zt-0.86+up,zt+0.06+up),COL.ins,null,xf); }
+  }
+  // coulée et pige
+  if(st.i===4 && st.k0<0.9){ const zt=0.08+T*st.platre; ajout(B(W*0.35-0.5,W*0.35+0.5,H*0.55-0.5,H*0.55+0.5,zt,Hr+18),COL.platre); }
+  if(st.pige>0.02){ const up=(1-st.pige)*6, y=H/2;
+    for(const [x0,x1,z0,z1] of [[-e-0.5,3,Hr,Hr+0.5],[-e-0.5,-e,Hr-1.5,Hr],[0,0.5,Hr-1.5,Hr],[2.5,3,T+0.08,Hr]])
+      ajout(B(x0,x1,y-0.6,y+0.6,z0+up,z1+up),COL.pige); }
+
+  // caméra orbitale
+  const span=Math.max(W,H)+2*marge, dist=span*1.35/V3.zoom;
+  const cen=[W/2,H/2,Hr*0.3+Math.sin(Math.PI*st.flip)*W*0.3]; // suit la plaque quand elle se retourne
+  const eye=[cen[0]+dist*Math.cos(V3.pitch)*Math.cos(V3.yaw), cen[1]+dist*Math.cos(V3.pitch)*Math.sin(V3.yaw), cen[2]+dist*Math.sin(V3.pitch)];
+  const nrm=v=>{const l=Math.hypot(...v)||1;return v.map(x=>x/l);};
+  const f=nrm(sub3(cen,eye)), rr=nrm(cross(f,[0,0,1])), u=cross(rr,f);
+  const foc=Hp/(2*Math.tan(20*Math.PI/180));
+  const lum=nrm([0.35,-0.55,0.9]);
+  const zb=new Float32Array(Wp*Hp); // 1/profondeur : 0 = infini
+  const im=ctx.createImageData(Wp,Hp), px=im.data;
+  new Uint32Array(px.buffer).fill(0xFFDCE3E6); // fond #e6e3dc (ordre ABGR)
+  const NEAR=1;
+  const idb=new Int32Array(Wp*Hp); // identifiant de face, pour tracer les arêtes
+  for(let oi=0;oi<obj.length;oi++){ const o=obj[oi];
+    for(let ti=0;ti<o.t.length;ti++){
+      const [a,b,c]=o.t[ti];
+      const n=nrm(cross(sub3(b,a),sub3(c,a)));
+      if(dot(n,sub3(eye,a))<=0) continue; // face arrière
+      const sh=0.5+0.42*Math.max(0,dot(n,lum))+0.08*Math.max(0,-dot(n,f));
+      const fid=(oi+1)*1000+Math.round((n[0]+1)*4)*100+Math.round((n[1]+1)*4)*10+Math.round((n[2]+1)*4);
+      const C=o.cv? o.cv[ti] : [o.c,o.c,o.c];
+      // sommets en repère caméra : [x, y, profondeur, r, g, b]
+      let poly=[a,b,c].map((v,j)=>{const q=sub3(v,eye);return [dot(q,rr),dot(q,u),dot(q,f),C[j][0]*sh,C[j][1]*sh,C[j][2]*sh];});
+      // découpe par le plan proche (au lieu de jeter tout le triangle)
+      if(poly.some(v=>v[2]<NEAR)){
+        const out=[];
+        for(let j=0;j<poly.length;j++){ const A1=poly[j], B1=poly[(j+1)%poly.length];
+          const ia=A1[2]>=NEAR, ib=B1[2]>=NEAR;
+          if(ia) out.push(A1);
+          if(ia!==ib){ const t=(NEAR-A1[2])/(B1[2]-A1[2]); out.push(A1.map((x,k)=>x+(B1[k]-x)*t)); }
+        }
+        if(out.length<3) continue; poly=out;
+      }
+      // projection ; on interpole 1/z et couleur/z (perspective correcte)
+      const S=poly.map(v=>{const iz=1/v[2];return [Wp/2+v[0]*iz*foc, Hp/2-v[1]*iz*foc, iz, v[3]*iz, v[4]*iz, v[5]*iz];});
+      for(let j=1;j+1<S.length;j++) tri(S[0],S[j],S[j+1],fid);
+    }
+  }
+  function tri(P0,P1,P2,fid){
+    const P=[P0,P1,P2];
+    const area=(P1[0]-P0[0])*(P2[1]-P0[1])-(P1[1]-P0[1])*(P2[0]-P0[0]);
+    if(Math.abs(area)<1e-9) return;
+    const y0=Math.max(0,Math.floor(Math.min(P0[1],P1[1],P2[1]))), y1=Math.min(Hp-1,Math.ceil(Math.max(P0[1],P1[1],P2[1])));
+    if(y0>y1) return;
+    const E=[[1,2],[2,0],[0,1]].map(([j,l])=>{
+      const ax=(P[j][1]-P[l][1])/area, ay=(P[l][0]-P[j][0])/area;
+      return [ax, ay, -(ax*P[j][0]+ay*P[j][1])];
+    });
+    const lin=k=>[E[0][0]*P[0][k]+E[1][0]*P[1][k]+E[2][0]*P[2][k], E[0][1]*P[0][k]+E[1][1]*P[1][k]+E[2][1]*P[2][k], E[0][2]*P[0][k]+E[1][2]*P[1][k]+E[2][2]*P[2][k]];
+    const Zl=lin(2), Rl=lin(3), Gl=lin(4), Bl=lin(5);
+    for(let y=y0;y<=y1;y++){ const yc=y+0.5;
+      let xa=0, xb=Wp-1, vide=false;
+      for(let n=0;n<3;n++){ const ax=E[n][0], r0=E[n][1]*yc+E[n][2];
+        if(Math.abs(ax)<1e-12){ if(r0<-1e-9){vide=true;break;} }
+        else if(ax>0) xa=Math.max(xa,Math.ceil(-r0/ax-0.5)); else xb=Math.min(xb,Math.floor(-r0/ax-0.5));
+      }
+      if(vide||xa>xb) continue;
+      const x0=xa+0.5;
+      let iz=Zl[0]*x0+Zl[1]*yc+Zl[2], cr=Rl[0]*x0+Rl[1]*yc+Rl[2], cg=Gl[0]*x0+Gl[1]*yc+Gl[2], cb=Bl[0]*x0+Bl[1]*yc+Bl[2], id=y*Wp+xa;
+      for(let x=xa;x<=xb;x++,id++){
+        if(iz>zb[id]){ zb[id]=iz; idb[id]=fid; const q=id<<2, zz=1/iz; px[q]=cr*zz; px[q+1]=cg*zz; px[q+2]=cb*zz; }
+        iz+=Zl[0]; cr+=Rl[0]; cg+=Gl[0]; cb+=Bl[0];
+      }
+    }
+  }
+  // arêtes : changement de face ou saut de profondeur avec le voisin de droite / du dessous
+  for(let y=0;y<Hp-1;y++) for(let x=0;x<Wp-1;x++){ const id=y*Wp+x, a=idb[id];
+    if(a===0) continue;
+    const z=zb[id], zr=zb[id+1], zd=zb[id+Wp];
+    if(a!==idb[id+1]||a!==idb[id+Wp]||Math.abs(z-zr)>z*0.02||Math.abs(z-zd)>z*0.02){ const q=id<<2; px[q]*=0.62; px[q+1]*=0.62; px[q+2]*=0.62; }
+  }
+  ctx.putImageData(im,0,0);
+}
+(function(){
+  const cv=document.getElementById("a3d");
+  cv.addEventListener("pointerdown",ev=>{V3.drag=[ev.clientX,ev.clientY];cv.setPointerCapture(ev.pointerId);});
+  cv.addEventListener("pointermove",ev=>{ if(!V3.drag) return;
+    V3.yaw-=(ev.clientX-V3.drag[0])*0.008; V3.pitch=Math.max(0.05,Math.min(1.5,V3.pitch+(ev.clientY-V3.drag[1])*0.008));
+    V3.drag=[ev.clientX,ev.clientY]; if(!A.playing) animFrame(); });
+  cv.addEventListener("pointerup",()=>V3.drag=null);
+  cv.addEventListener("wheel",ev=>{ev.preventDefault(); V3.zoom=Math.max(0.4,Math.min(5,V3.zoom*Math.exp(-ev.deltaY*0.001))); if(!A.playing) animFrame();},{passive:false});
+  cv.addEventListener("dblclick",()=>{V3.yaw=-2.2;V3.pitch=0.62;V3.zoom=1;if(!A.playing) animFrame();});
+  window.addEventListener("resize",()=>animFrame());
+})();
+function animMaj(){ A.p=params(); A.r=calc(A.p); A.steps=etapes(A.p,A.r); A.t=Math.min(A.t,total()); animFrame(); }
+function boucle(ts){
+  if(!A.playing) return;
+  const dt=Math.min(0.1,(ts-(A.last||ts))/1000); A.last=ts; A.t+=dt;
+  if(A.t>=total()){ A.t=total(); A.playing=false; majBouton(); }
+  animFrame(); if(A.playing) requestAnimationFrame(boucle);
+}
+function majBouton(){ document.getElementById("aPlay").textContent=A.playing?"❚❚ Pause":(A.t>=total()?"↺ Rejouer":"▶ Lecture"); }
+document.getElementById("aPlay").onclick=()=>{
+  if(A.playing){A.playing=false;}else{ if(A.t>=total()) A.t=0; A.playing=true; A.last=0; requestAnimationFrame(boucle);} majBouton(); };
+const debutEtape=n=>A.steps.slice(0,n).reduce((a,s)=>a+s[0],0);
+document.getElementById("aNext").onclick=()=>{ const [i]=etat(A.t); A.playing=false; A.t=debutEtape(Math.min(i+1,A.steps.length-1))+A.steps[Math.min(i+1,A.steps.length-1)][0]*0.999; animFrame(); majBouton(); };
+document.getElementById("aPrev").onclick=()=>{ const [i]=etat(A.t); A.playing=false; const j=Math.max(0,i-1); A.t=debutEtape(j)+A.steps[j][0]*0.999; animFrame(); majBouton(); };
+document.getElementById("aPos").oninput=ev=>{ A.playing=false; A.t=ev.target.value/1000*total(); animFrame(); majBouton(); };
+
+document.getElementById("f").addEventListener("input",()=>{update();animMaj();});
+document.querySelectorAll("#presets button").forEach(b=>b.addEventListener("click",animMaj));
+update(); animMaj(); A.t=debutEtape(4)-0.001; animFrame(); // vue de départ : coffrage monté, prêt à couler
+</script>
+</body>
+</html>
