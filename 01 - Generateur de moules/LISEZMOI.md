@@ -1,13 +1,14 @@
 # Générateur de moules — mode d'emploi
 
-Un outil pour couler des plaques de plâtre de **n'importe quel format** (du 10 × 15 cm au grand aigle 75 × 105 cm), avec **un seul coffrage réutilisable**.
+Un outil pour couler des plaques de plâtre de plusieurs formats (du 10 × 15 cm à l'A3, jusqu'à environ 46 × 46 cm avec le kit actuel), avec **un seul coffrage réutilisable**.
 
 ## Le principe : un coffrage « en moulinet »
 
-- **4 planches mélaminées identiques** (les « rives ») posées à plat sur la table, sur la tranche.
-- Chaque rive bute contre la face intérieure de la suivante, puis la dépasse : vu de dessus, cela forme un **moulinet**.
-- En faisant glisser les rives, on obtient le rectangle voulu.
-- **4 cavaliers d'angle** imprimés en 3D se posent par-dessus les angles. Ils gardent les rives d'équerre et les empêchent de s'écarter. Il n'y a ni vis ni serre-joint.
+- **4 règles alu creuses identiques** (50 × 15 mm, 50 cm de long) posées sur la tranche, sur la table.
+- Chaque règle bute contre la face intérieure de la suivante, puis la dépasse : vu de dessus, cela forme un **moulinet**.
+- En faisant glisser les règles, on obtient le rectangle voulu.
+- **4 cavaliers d'angle** imprimés en 3D se posent par-dessus les angles, dos en haut. Ils gardent les règles d'équerre.
+- **4 serre-joints couchés** bloquent et ferment les angles : le bec passe dans le trou du cavalier et dans le trou de la règle juste dessous, la mâchoire appuie sur la paroi extérieure du cavalier.
 - Au fond, comme d'habitude : **la feuille imprimée, encre vers le haut**. Le plâtre coule dessus et l'encre se transfère.
 
 ## Ouvrir l'outil
@@ -25,47 +26,68 @@ Double-cliquez sur **`generateur-moules.html`**. Il s'ouvre dans votre navigateu
 
 | Quoi | Où / comment |
 |---|---|
-| 4 rives mélaminées, **120 × 8 cm** | Planches mélaminées blanches, découpées en bandes au magasin (Castorama coupe sur place). Les 4 doivent être identiques. 120 cm suffisent jusqu'au grand aigle. |
-| Une surface plane | Une table bien plane, ou un panneau mélaminé. Pour le grand aigle, il faut au moins 95 × 125 cm. |
+| 4 règles alu creuses, **50 cm**, section 50 × 15 mm | Deux règles Taliaplast de 1 m coupées en deux. Les 4 doivent être identiques. Avec 50 cm, le format maximal est d'environ 46,6 cm de côté. |
+| Un trou dans chaque règle | **6,8 × 11,3 mm** dans la tranche du haut, centré, à 25 mm du bout qui bute contre la règle voisine. Le petit côté est dans le sens de la règle. Percer puis mettre aux cotes à la lime, avec le trou du cavalier comme gabarit. |
+| 4 serre-joints | Serre-joints à bec de 11 × 6,5 mm (MAXPOWER), utilisés couchés. |
+| Une surface plane | Une table bien plane, ou un panneau mélaminé. |
 | 4 cavaliers d'angle | Fichier `cavalier-angle…stl`, à imprimer **4 fois**. |
 | 1 ou 2 piges de niveau | Fichier `pige-niveau…stl`. Il faut une pige par épaisseur de plaque. |
-| De la pâte à modeler (plastiline) | Pour faire un petit boudin d'étanchéité au pied des rives et aux angles. |
-| Démoulant | Savon noir, huile ou démoulant pour plâtre, passé sur les rives. |
+| De la pâte à modeler (plastiline) | Pour faire un petit boudin d'étanchéité au pied des règles. |
+| Démoulant | Savon noir, huile ou démoulant pour plâtre, passé sur les règles. |
 
-**Important :** mesurez l'épaisseur réelle de vos planches au pied à coulisse (souvent 16 ou 18 mm) et tapez-la dans l'outil **avant** d'imprimer les cavaliers. Les rainures sont calculées sur cette mesure.
+**Important :** mesurez l'épaisseur réelle de vos règles au pied à coulisse et tapez-la dans l'outil **avant** d'imprimer les cavaliers. Les rainures sont calculées sur cette mesure.
+
+**Épaisseur maximale de la plaque :** côté plâtre, les parois des cavaliers ne descendent que de 17 mm, pour rester au-dessus du plâtre. Côté extérieur, elles descendent de 40 mm et tiennent mieux les règles. Avec des règles de 5 cm, la plaque fait au plus 3 cm. L'outil affiche une alerte au-delà.
 
 ## Couler une plaque, pas à pas
 
-1. **La feuille.** Imprimez l'image au format donné par la fiche. La feuille dépasse de 15 mm tout autour : les rives se posent sur cette marge, ce qui tient la feuille à plat et évite que le plâtre passe dessous. Si vous préférez « bord à bord », mettez la marge à 0. Pensez au **miroir** : le transfert inverse la gauche et la droite.
+1. **La feuille.** Imprimez l'image au format donné par la fiche. La feuille dépasse de 15 mm tout autour : les règles se posent sur cette marge, ce qui tient la feuille à plat et évite que le plâtre passe dessous. Si vous préférez « bord à bord », mettez la marge à 0. Pensez au **miroir** : le transfert inverse la gauche et la droite.
 2. **La feuille sur la table**, encre vers le haut.
-3. **Les rives en moulinet** autour de l'image, avec les cavaliers posés sur les 4 angles, rainures vers le bas. Faites glisser les rives jusqu'aux dimensions intérieures de la fiche.
+3. **Les règles en moulinet** autour de l'image, avec les cavaliers posés sur les 4 angles, dos en haut. Faites glisser les règles jusqu'aux dimensions intérieures de la fiche.
 4. **L'équerre.** Mesurez les deux diagonales intérieures : elles doivent être égales à la valeur de la fiche.
-5. **Écrivez HAUT au crayon** sur la rive qui correspond au haut de l'image.
-6. **L'étanchéité.** Faites un boudin de pâte à modeler à l'extérieur, au pied des rives et dans les angles. Passez le démoulant sur les faces intérieures des rives, sans en mettre sur la feuille.
-7. **La gâchée.** Pesez le plâtre et l'eau indiqués par la fiche (une marge de 10 % est déjà comprise). Versez toujours le plâtre dans l'eau.
-8. **La coulée.** Posez la pige à cheval sur une rive. Coulez doucement jusqu'à ce que le plâtre **effleure la pointe de la pige**, puis tapotez la table pour faire remonter les bulles.
-9. **Les inserts d'accroche.** Quand le plâtre devient crémeux, enfoncez-les dans le dos, à fleur, aux positions de la fiche. La **petite encoche** se tourne vers la rive HAUT. Collez d'abord un morceau de ruban de masquage sur l'insert pour que le plâtre ne bouche pas le trou de serrure. Retirez-le après la prise.
-10. **Le démoulage.** Une fois la prise faite, retirez les cavaliers puis faites glisser les rives vers l'extérieur. Décollez la feuille.
+5. **Les serre-joints.** Couchez un serre-joint sur chaque angle : le bec dans le trou du cavalier et de la règle, la mâchoire contre la paroi extérieure du cavalier. Serrez : l'angle est bloqué et fermé.
+6. **Écrivez HAUT au crayon** sur la règle qui correspond au haut de l'image.
+7. **L'étanchéité.** Faites un boudin de pâte à modeler à l'extérieur, au pied des règles. Passez le démoulant sur les faces intérieures des règles, sans en mettre sur la feuille.
+8. **La gâchée.** Pesez le plâtre et l'eau indiqués par la fiche (une marge de 10 % est déjà comprise). Versez toujours le plâtre dans l'eau.
+9. **La coulée.** Posez la pige à cheval sur une règle. Coulez doucement jusqu'à ce que le plâtre **effleure la pointe de la pige**, puis tapotez la table pour faire remonter les bulles.
+10. **Les inserts d'accroche.** Quand le plâtre devient crémeux, enfoncez-les dans le dos, à fleur, aux positions de la fiche. La **petite encoche** se tourne vers la règle HAUT. Collez d'abord un morceau de ruban de masquage sur l'insert pour que le plâtre ne bouche pas le trou de serrure. Retirez-le après la prise.
+11. **Le démoulage.** Une fois la prise faite, desserrez les serre-joints, retirez les cavaliers puis faites glisser les règles vers l'extérieur. Décollez la feuille.
 
 ## Au mur
 
 Mettez une vis par insert (tête Ø 10 mm maximum, par exemple une vis 4 × 40 à tête ronde), en la laissant dépasser de 5 mm. Les vis doivent être espacées comme les inserts. Présentez la plaque, faites entrer les têtes dans les trous, puis laissez glisser vers le bas.
 
-⚠️ Une plaque pèse lourd : environ 2 kg en 16 × 22 × 3 cm, environ 60 kg en grand aigle de 4 cm. Les inserts n'ont pas encore été testés en charge. **Testez-les sur une plaque d'essai** avant d'accrocher une pièce. Au-delà de 20 kg, prévoyez un tasseau ou un rail d'accrochage, et armez le plâtre (filasse ou toile de jute).
+**Attention :** une plaque pèse lourd, environ 2 kg en 16 × 22 × 3 cm. Les inserts n'ont pas encore été testés en charge. **Testez-les sur une plaque d'essai** avant d'accrocher une pièce. Au-delà de 20 kg, prévoyez un tasseau ou un rail d'accrochage, et armez le plâtre (filasse ou toile de jute).
 
 ## Petits formats : le cadre d'une pièce
 
-Si le format tient sur le plateau de l'imprimante 3D, l'outil propose aussi un **cadre imprimé d'un seul bloc**. Ses parois sont légèrement inclinées (la « dépouille ») : on le soulève simplement après la prise. Il remplace les rives et les cavaliers. Renseignez la taille du plateau de votre imprimante dans l'outil.
+Si le format tient sur le plateau de l'imprimante 3D, l'outil propose aussi un **cadre imprimé d'un seul bloc**. Ses parois sont légèrement inclinées (la « dépouille ») : on le soulève simplement après la prise. Il remplace les règles, les cavaliers et les serre-joints. Renseignez la taille du plateau de votre imprimante dans l'outil.
 
-## Réglages d'impression 3D conseillés
+## Calibrage, à faire une fois avant les cavaliers
 
-- **Matière** : PETG, ou PLA à défaut. Le plâtre chauffe un peu en prenant (environ 40 °C) : le PETG tient mieux.
-- **Cavaliers et pige** : 3 périmètres, 20 % de remplissage, sans support. Imprimez-les tels que le fichier les pose.
+La pièce de calibrage (`calibrage…stl`) se télécharge dans l'outil. Elle s'imprime vite et évite de rater 4 cavaliers.
+
+- **Rangée du haut** : 5 rainures, de la largeur de la règle + 0,1 mm jusqu'à + 0,5 mm. Les parois font 4 mm, comme celles du cavalier, et sont imprimées dans le même sens.
+- **Rangée du bas** : 4 trous pour le bec, de + 0,1 mm à + 0,4 mm.
+- **Le chiffre gravé** est le jeu en dixièmes de mm : « 3 » veut dire 0,3 mm.
+
+Glissez une règle dans chaque rainure. Gardez **la plus serrée qui glisse sans forcer** et tapez son jeu dans « Jeu des rainures ». Faites de même avec le bec du serre-joint dans les trous, et tapez le jeu dans « Jeu du trou ». Téléchargez ensuite les cavaliers.
+
+## Réglages d'impression : Bambu Lab P1S, buse 0,2 mm, plaque PEI texturée
+
+- **Dans Bambu Studio** : choisissez l'imprimante P1S avec la buse 0,2 mm, la plaque « Textured PEI Plate », et le profil de couche 0,10 mm proposé pour cette buse.
+- **Matière** : PETG, ou PLA à défaut. Le plâtre chauffe un peu en prenant (environ 40 °C) : le PETG tient mieux. La plaque doit être propre et dégraissée.
+- **Sens** : imprimez les pièces telles que le fichier les pose (dos du cavalier sur le plateau, rainures vers le haut), sans support.
+- **Parois et remplissage** : 5 boucles de paroi, 25 % de remplissage (gyroïde). Avec une buse de 0,2 mm, les traits sont fins : 5 boucles font une paroi d'environ 1 mm.
+- **Cotes** : laissez la compensation XY des contours et des trous à 0. Les jeux sont déjà dans le fichier, et c'est la pièce de calibrage qui les règle.
+- **Pied d'éléphant** : gardez la compensation par défaut. Le dos du cavalier a aussi un petit chanfrein de 0,8 mm côté plateau.
 - **Inserts** : 100 % de remplissage, sans support.
-- **Si une rainure force sur la planche**, augmentez le « jeu des rainures » dans l'outil (0,5 → 0,8 mm) et réimprimez.
+- **Temps** : la buse de 0,2 mm est lente. Lancez la pièce de calibrage d'abord, puis les 4 cavaliers ensemble.
+
+Le cavalier a une forme adoucie : angles arrondis vus de dessus, congé à la jonction du T, bas des parois arrondi et entrées des rainures adoucies pour guider la règle. Les faces des rainures et du trou restent planes et à la cote exacte.
 
 ## À compléter
 
 - La référence exacte du plâtre et son taux de gâchée. Remplacez les 32 g d'eau pour 100 g de plâtre par la valeur de sa fiche technique.
-- L'épaisseur réelle des planches.
+- L'épaisseur réelle des règles et l'épaisseur de leur paroi (le bec doit arriver dans le creux).
 - La taille du plateau de l'imprimante 3D.

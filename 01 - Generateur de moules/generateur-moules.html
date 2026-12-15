@@ -3,100 +3,123 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Générateur de moules</title>
+<title>générateur de moules · Laure Sée</title>
 <style>
+/* DA Laure Sée : reprend Dashboard/src/index.css (Avenir, noir sur blanc, labels gris espacés, filets fins, aucune ombre) */
 :root{
-  --fond:#fff; --texte:#111; --gris:#777; --filet:#d0d0d0; --accent:#c8502a; --clair:#f4f4f2;
+  --font-sans:"Avenir Next","Avenir","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --ink:#111111; --muted:#8a8a8a; --line:#ececec; --wash:#f7f7f6; --warn:#b7832f; --ok:#3f7a52;
+  --spaced:.32em; --spaced-sm:.18em;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--fond);color:var(--texte);font:15px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif}
-header{padding:20px 24px;border-bottom:1px solid var(--texte);display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
-header h1{font-size:20px;margin:0;font-weight:600}
-header p{margin:0;color:var(--gris);font-size:13px}
-main{display:grid;grid-template-columns:340px 1fr;min-height:calc(100vh - 70px)}
+html{-webkit-font-smoothing:antialiased}
+body{margin:0;background:#fff;color:var(--ink);font:13px/1.55 var(--font-sans)}
+::selection{background:#111;color:#fff}
+header{padding:40px 40px 24px;border-bottom:1px solid var(--line)}
+header .brand{font-size:15px;font-weight:600;letter-spacing:var(--spaced);text-transform:uppercase;margin-bottom:20px}
+header h1{margin:0;font-size:22px;font-weight:500;text-transform:lowercase;letter-spacing:var(--spaced)}
+header p{margin:4px 0 0;color:var(--muted)}
+main{display:grid;grid-template-columns:340px 1fr;min-height:calc(100vh - 150px)}
 @media (max-width:900px){main{grid-template-columns:1fr}}
-form{border-right:1px solid var(--filet);padding:16px 24px 40px}
-fieldset{border:0;border-top:1px solid var(--filet);margin:0 0 6px;padding:12px 0 4px}
-legend{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--gris);padding:0 6px 0 0}
-label{display:grid;grid-template-columns:1fr 92px;align-items:center;gap:8px;margin:6px 0;font-size:14px}
-label small{display:block;color:var(--gris);font-size:11.5px;line-height:1.3}
-input,select{font:inherit;width:100%;padding:5px 6px;border:1px solid #999;border-radius:0;background:#fff}
-select.large{grid-column:1/-1}
-.presets{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 8px}
-.presets button{font:inherit;font-size:12px;padding:3px 7px;border:1px solid var(--texte);background:#fff;cursor:pointer;border-radius:0}
-.presets button:hover{background:var(--texte);color:#fff}
-section.out{padding:16px 28px 60px;max-width:1000px}
-h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin:26px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--texte)}
-h2:first-child{margin-top:4px}
-table{border-collapse:collapse;width:100%;font-size:14px}
-td{border-bottom:1px solid var(--filet);padding:5px 8px 5px 0;vertical-align:top}
-td:first-child{color:var(--gris);width:46%}
-td b{font-variant-numeric:tabular-nums}
-.alertes div{border-left:3px solid var(--accent);padding:6px 10px;margin:6px 0;background:var(--clair);font-size:14px}
-.alertes div.ok{border-left-color:#3a7d44}
-.dl{display:grid;grid-template-columns:1fr auto;gap:0;border-top:1px solid var(--filet)}
-.dl > div{padding:8px 0;border-bottom:1px solid var(--filet)}
-.dl > div:nth-child(odd) small{display:block;color:var(--gris);font-size:12.5px}
-.dl button{font:inherit;font-size:13px;padding:6px 12px;border:1px solid var(--texte);background:var(--texte);color:#fff;cursor:pointer;border-radius:0;white-space:nowrap}
-.dl button:disabled{background:#fff;color:#aaa;border-color:#ccc;cursor:not-allowed}
-.actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
-.actions button{font:inherit;padding:8px 14px;border:1px solid var(--texte);background:#fff;cursor:pointer;border-radius:0}
-.actions button.prim{background:var(--accent);border-color:var(--accent);color:#fff}
-.legende{font-size:12px;color:var(--gris);margin-top:4px}
-.etape{display:flex;gap:10px;align-items:baseline;margin:10px 0 6px;min-height:44px;font-size:15px}
-.etape span:first-child{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:600;white-space:nowrap}
+form{border-right:1px solid var(--line);padding:24px 24px 40px}
+fieldset{border:0;border-top:1px solid var(--line);margin:0 0 8px;padding:14px 0 6px}
+fieldset:first-child{border-top:0;padding-top:0}
+legend{font-size:11px;letter-spacing:var(--spaced-sm);text-transform:uppercase;color:var(--muted);padding:0 6px 0 0}
+label{display:grid;grid-template-columns:1fr 92px;align-items:center;gap:8px;margin:8px 0;font-size:13px}
+label small{display:block;color:var(--muted);font-size:11.5px;line-height:1.35}
+input,select{font:inherit;width:100%;height:32px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);font-variant-numeric:tabular-nums;outline:none}
+input:focus,select:focus{border-color:rgba(17,17,17,.4);box-shadow:0 0 0 2px rgba(17,17,17,.05)}
+input::placeholder{color:var(--muted)}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.presets button{font:inherit;font-size:12px;height:28px;padding:0 10px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;border-radius:6px}
+.presets button:hover{background:var(--wash)}
+section.out{padding:24px 40px 60px;max-width:1040px}
+h2{font-size:11px;font-weight:400;letter-spacing:var(--spaced-sm);text-transform:uppercase;color:var(--muted);margin:36px 0 10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+h2:first-child{margin-top:0}
+table{border-collapse:collapse;width:100%;font-size:13px}
+td{border-bottom:1px solid rgba(236,236,236,.7);padding:7px 12px 7px 0;vertical-align:top}
+td:first-child{color:var(--muted);width:38%}
+td b{font-weight:500;font-variant-numeric:tabular-nums}
+tr.sec td{padding:22px 0 8px;color:var(--ink);font-size:11px;letter-spacing:var(--spaced-sm);text-transform:uppercase;border-bottom:1px solid var(--line)}
+.alertes div{border:1px solid var(--line);border-left:2px solid var(--warn);border-radius:6px;padding:8px 12px;margin:6px 0;background:#fff}
+.alertes div.ok{border-left-color:var(--ok)}
+.alertes b{font-weight:500}
+.dl{display:grid;grid-template-columns:1fr auto;gap:0 16px;border-top:1px solid var(--line)}
+.dl > div{padding:10px 0;border-bottom:1px solid rgba(236,236,236,.7)}
+.dl > div:nth-child(even){display:flex;align-items:center}
+.dl > div:nth-child(odd) b{font-weight:500}
+.dl > div:nth-child(odd) small{display:block;color:var(--muted);font-size:12px}
+.dl button{font:500 12px var(--font-sans);height:28px;padding:0 12px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer;border-radius:6px;white-space:nowrap}
+.dl button:hover{background:rgba(0,0,0,.8)}
+.dl button:disabled{background:#fff;color:var(--muted);border-color:var(--line);cursor:not-allowed}
+.actions{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}
+.actions button{font:500 13px var(--font-sans);height:36px;padding:0 14px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;border-radius:6px}
+.actions button.prim{background:var(--ink);border-color:var(--ink);color:#fff}
+.actions button.prim:hover{background:rgba(0,0,0,.8)}
+.legende{font-size:12px;color:var(--muted);margin-top:8px}
+.etape{display:flex;gap:12px;align-items:baseline;margin:12px 0 8px;min-height:44px}
+.etape span:first-child{font-variant-numeric:tabular-nums;color:var(--muted);letter-spacing:var(--spaced-sm);white-space:nowrap}
+.etape b{font-weight:500}
 .ctrl{display:flex;gap:6px;align-items:center}
-.ctrl button{font:inherit;font-size:13px;padding:5px 10px;border:1px solid var(--texte);background:#fff;cursor:pointer;border-radius:0}
-.ctrl button.prim{background:var(--texte);color:#fff;min-width:100px}
-.ctrl input{flex:1;accent-color:var(--accent)}
-#a3d{width:100%;display:block;border:1px solid var(--filet);background:#e6e3dc;cursor:grab;touch-action:none}
+.ctrl button{font:inherit;font-size:12px;height:28px;padding:0 10px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;border-radius:6px}
+.ctrl button:hover{background:var(--wash)}
+.ctrl button.prim{background:var(--ink);border-color:var(--ink);color:#fff;min-width:100px}
+.ctrl input{flex:1;height:auto;border:0;padding:0;accent-color:var(--ink)}
+#a3d{width:100%;display:block;border:1px solid var(--line);border-radius:12px;background:var(--wash);cursor:grab;touch-action:none}
 #a3d:active{cursor:grabbing}
 @media print{
   .ctrl{display:none}
   form,.actions,.dl button{display:none}
   main{display:block}
-  header{padding:0 0 8px}
+  header{padding:0 0 12px}
   section.out{padding:0}
 }
 </style>
 </head>
 <body>
 <header>
-  <h1>Générateur de moules — plaques de plâtre</h1>
-  <p>Atelier Laure Sée · coffrage en moulinet réutilisable · tout fonctionne hors ligne</p>
+  <div class="brand">LAURE SÉE</div>
+  <h1>générateur de moules</h1>
+  <p>Plaques de plâtre · coffrage en règles alu réutilisable · fonctionne hors ligne</p>
 </header>
 <main>
 <form id="f" onsubmit="return false">
   <fieldset>
-    <legend>Plaque</legend>
+    <legend>plaque</legend>
     <div class="presets" id="presets"></div>
     <label>Largeur (cm)<input id="W" type="number" step="0.1" min="5" value="16"></label>
     <label>Hauteur (cm)<input id="H" type="number" step="0.1" min="5" value="22"></label>
     <label>Épaisseur (cm)<input id="T" type="number" step="0.1" min="0.8" value="3"></label>
   </fieldset>
   <fieldset>
-    <legend>Coffrage (planches mélaminées)</legend>
-    <label><span>Épaisseur des planches (mm)<small>à mesurer au pied à coulisse</small></span><input id="e" type="number" step="0.1" min="5" value="18"></label>
-    <label><span>Hauteur des rives (cm)</span><input id="Hr" type="number" step="0.5" min="3" value="8"></label>
-    <label><span>Longueur des rives du kit (cm)<small>les 4 rives sont identiques</small></span><input id="Lk" type="number" step="1" min="20" value="120"></label>
-    <label><span>Marge de la feuille (mm)<small>la feuille dépasse sous les rives ; 0 = bord à bord</small></span><input id="m" type="number" step="1" min="0" value="15"></label>
+    <legend>coffrage · règles alu</legend>
+    <label><span>Épaisseur des règles (mm)<small>à mesurer au pied à coulisse</small></span><input id="e" type="number" step="0.1" min="5" value="15"></label>
+    <label><span>Hauteur des règles (cm)<small>règles posées sur la tranche</small></span><input id="Hr" type="number" step="0.1" min="3" value="5"></label>
+    <label><span>Longueur des règles (cm)<small>les 4 règles sont identiques</small></span><input id="Lk" type="number" step="1" min="20" value="50"></label>
+    <label><span>Marge de la feuille (mm)<small>la feuille dépasse sous les règles ; 0 = bord à bord</small></span><input id="m" type="number" step="1" min="0" value="15"></label>
   </fieldset>
   <fieldset>
-    <legend>Plâtre</legend>
+    <legend>serre-joint · bec</legend>
+    <label><span>Dans le sens de la règle (mm)<small>sens du serrage</small></span><input id="bv" type="number" step="0.1" min="2" value="6.5"></label>
+    <label><span>En travers de la règle (mm)</span><input id="bu" type="number" step="0.1" min="2" value="11"></label>
+    <label><span>Jeu du trou (mm)<small>à régler avec la pièce de calibrage</small></span><input id="jt" type="number" step="0.1" min="0" value="0.3"></label>
+  </fieldset>
+  <fieldset>
+    <legend>plâtre</legend>
     <label><span>Eau pour 100 g de plâtre (g)<small>voir la fiche technique du plâtre</small></span><input id="ep" type="number" step="1" min="15" value="32"></label>
     <label><span>Marge de gâchée (%)</span><input id="pm" type="number" step="1" min="0" value="10"></label>
   </fieldset>
   <fieldset>
-    <legend>Accroche au dos</legend>
+    <legend>accroche au dos</legend>
     <label><span>Nombre d'inserts</span>
       <select id="na"><option value="auto">auto</option><option value="0">aucun</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label>
     <label><span>Distance au bord du haut (cm)<small>vide = automatique</small></span><input id="da" type="number" step="0.5" min="2" placeholder="auto"></label>
   </fieldset>
   <fieldset>
-    <legend>Imprimante 3D</legend>
-    <label><span>Plateau X (mm)</span><input id="bx" type="number" step="1" min="100" value="220"></label>
-    <label><span>Plateau Y (mm)</span><input id="by" type="number" step="1" min="100" value="220"></label>
-    <label><span>Jeu des rainures (mm)<small>augmenter si ça force</small></span><input id="jeu" type="number" step="0.1" min="0" value="0.5"></label>
+    <legend>imprimante 3D</legend>
+    <label><span>Plateau X (mm)<small>Bambu Lab P1S : 256</small></span><input id="bx" type="number" step="1" min="100" value="256"></label>
+    <label><span>Plateau Y (mm)</span><input id="by" type="number" step="1" min="100" value="256"></label>
+    <label><span>Jeu des rainures (mm)<small>à régler avec la pièce de calibrage</small></span><input id="jeu" type="number" step="0.1" min="0" value="0.4"></label>
     <label><span>Dépouille du cadre imprimé (°)</span><input id="dep" type="number" step="0.5" min="0" max="10" value="2"></label>
   </fieldset>
 </form>
@@ -105,7 +128,7 @@ td b{font-variant-numeric:tabular-nums}
   <h2>Le montage en 3D</h2>
   <div class="anim">
     <canvas id="a3d"></canvas>
-    <div class="legende">Glisser pour tourner · molette pour zoomer · double-clic pour recadrer. Gris : rives mélaminées · orange : cavaliers et inserts imprimés · bleu : pâte à modeler.</div>
+    <div class="legende">Glisser pour tourner · molette pour zoomer · double-clic pour recadrer. Gris clair : règles alu · noir : cavaliers et inserts imprimés · gris moyen : serre-joints · gris foncé : pâte à modeler.</div>
     <div class="etape"><span id="aNum">1/8</span><span id="aTxt"></span></div>
     <div class="ctrl">
       <button type="button" id="aPrev" title="Étape précédente">◀</button>
@@ -202,23 +225,125 @@ function bbox(tris){let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];
   for(const t of tris)for(const p of t)for(let i=0;i<3;i++){mn[i]=Math.min(mn[i],p[i]);mx[i]=Math.max(mx[i],p[i]);}
   return mx.map((v,i)=>v-mn[i]);}
 
-/* --- Cavalier d'angle ---
-   Repère d'utilisation, vu de dessus : la rive B court selon X (face intérieure en y=0),
-   la rive A court selon +Y, occupe x∈[0,s] et son bout bute contre B. Le vide du moule est en x<0, y>0.
-   Les 4 angles du moulinet sont identiques (symétrie de rotation). */
-function cavalier(p, impression=true){
-  const s=p.e+p.jeu, w=5, tp=5, D=25, LB1=45, LB2=45, LA=65;
-  const ops=[
-    box(-LB1, s+LB2, -s-w, w, 0, D+tp),
-    box(-w, s+w, -s-w, LA, 0, D+tp),
-    box(-LB1-1, s+LB2+1, -s, 0, -1, D, true),       // rainure de B
-    box(0, s, -1, LA+1, -1, D, true)                // rainure de A (s'arrête sur B)
-  ];
-  let t=voxelMesh(ops);
+/* --- Cavalier d'angle (dessin « Détail Vé », règles alu + serre-joint couché) ---
+   Repère d'utilisation (mm), vu de dessus, l'angle à l'origine :
+   la règle A traverse le cavalier selon X, en y∈[-s,0] ; la règle B court selon +Y, en x∈[0,s],
+   et son bout bute contre la face intérieure de A. Le vide du moule est en x<0, y>0.
+   Dos en haut (z de D à D+tp), rainures ouvertes vers le bas. Les parois extérieures descendent de D ;
+   les deux parois côté plâtre (intérieures) ne descendent que de Dint, pour rester hors du plâtre.
+   Un trou dans le dos, au-dessus de la règle B,
+   reçoit le bec du serre-joint ; la même règle est percée juste dessous.
+   Le cavalier est symétrique : les 4 angles du moulinet sont identiques. */
+const CAV={w:4, tp:4, D:40, Dint:17, depasse:19, bras:30.4, trou:25, pointe:9.75, gorge:60.3,
+  // forme adoucie : rayon des angles vus de dessus, congé à la jonction du T, arrondi du bas des parois,
+  // chanfrein du dos (côté plateau d'impression, contre le pied d'éléphant), arrondi des entrées de rainure et du trou
+  rAngle:3, kJonction:6, rBas:1.6, chanfrein:0.8, kEntree:1.2, kTrou:0.6, kInt:2};
+
+/* Champ de distance signée : négatif dans la matière. Les faces des rainures restent des plans exacts. */
+function sdRect2(u,v,u0,u1,v0,v1,r){
+  const qx=Math.abs(u-(u0+u1)/2)-((u1-u0)/2-r), qy=Math.abs(v-(v0+v1)/2)-((v1-v0)/2-r);
+  return Math.hypot(Math.max(qx,0),Math.max(qy,0))+Math.min(Math.max(qx,qy),0)-r;
+}
+function sdBox3(x,y,z,x0,x1,y0,y1,z0,z1){
+  const qx=Math.max(x0-x,x-x1), qy=Math.max(y0-y,y-y1), qz=Math.max(z0-z,z-z1);
+  return Math.hypot(Math.max(qx,0),Math.max(qy,0),Math.max(qz,0))+Math.min(Math.max(qx,qy,qz),0);
+}
+function smin(a,b,k){ const h=Math.max(k-Math.abs(a-b),0)/k; return Math.min(a,b)-h*h*k*0.25; }
+function smax(a,b,k){ return -smin(-a,-b,k); }
+
+/* Maillage d'un champ de distance par « surface nets » : fermé, sans trou, plans exacts. */
+function surfaceNets(f, b, h){
+  const o=[b[0]-2*h+0.37*h, b[2]-2*h+0.41*h, b[4]-2*h+0.43*h];
+  const n=[Math.ceil((b[1]-b[0])/h)+5, Math.ceil((b[3]-b[2])/h)+5, Math.ceil((b[5]-b[4])/h)+5];
+  const N=n[0]*n[1]*n[2], val=new Float32Array(N), id=(i,j,k)=>(i*n[1]+j)*n[2]+k;
+  for(let i=0;i<n[0];i++){const x=o[0]+i*h; for(let j=0;j<n[1];j++){const y=o[1]+j*h; for(let k=0;k<n[2];k++) val[id(i,j,k)]=f(x,y,o[2]+k*h);}}
+  const cell=new Int32Array(N).fill(-1), V=[];
+  const E=[[0,0,0,1,0,0],[0,1,0,1,1,0],[0,0,1,1,0,1],[0,1,1,1,1,1],[0,0,0,0,1,0],[1,0,0,1,1,0],[0,0,1,0,1,1],[1,0,1,1,1,1],[0,0,0,0,0,1],[1,0,0,1,0,1],[0,1,0,0,1,1],[1,1,0,1,1,1]];
+  for(let i=0;i<n[0]-1;i++)for(let j=0;j<n[1]-1;j++)for(let k=0;k<n[2]-1;k++){
+    let neg=0; for(let c=0;c<8;c++) if(val[id(i+(c&1),j+((c>>1)&1),k+((c>>2)&1))]<0) neg++;
+    if(neg===0||neg===8) continue;
+    let sx=0,sy=0,sz=0,m=0;
+    for(const [a0,a1,a2,b0,b1,b2] of E){
+      const va=val[id(i+a0,j+a1,k+a2)], vb=val[id(i+b0,j+b1,k+b2)];
+      if((va<0)===(vb<0)) continue;
+      const t=va/(va-vb); sx+=a0+(b0-a0)*t; sy+=a1+(b1-a1)*t; sz+=a2+(b2-a2)*t; m++;
+    }
+    cell[id(i,j,k)]=V.length; V.push([o[0]+(i+sx/m)*h, o[1]+(j+sy/m)*h, o[2]+(k+sz/m)*h]);
+  }
+  const T=[], q=(a,b2,c,d,flip)=>{ const A=V[a],B=V[b2],C=V[c],Dd=V[d];
+    if(flip) T.push([A,Dd,C],[A,C,B]); else T.push([A,B,C],[A,C,Dd]); };
+  for(let i=0;i<n[0]-1;i++)for(let j=0;j<n[1]-1;j++)for(let k=0;k<n[2]-1;k++){
+    const v0=val[id(i,j,k)]<0;
+    if(j>0&&k>0&&(val[id(i+1,j,k)]<0)!==v0) q(cell[id(i,j-1,k-1)],cell[id(i,j,k-1)],cell[id(i,j,k)],cell[id(i,j-1,k)],!v0);
+    if(i>0&&k>0&&(val[id(i,j+1,k)]<0)!==v0) q(cell[id(i-1,j,k-1)],cell[id(i-1,j,k)],cell[id(i,j,k)],cell[id(i,j,k-1)],!v0);
+    if(i>0&&j>0&&(val[id(i,j,k+1)]<0)!==v0) q(cell[id(i-1,j-1,k)],cell[id(i,j-1,k)],cell[id(i,j,k)],cell[id(i-1,j,k)],!v0);
+  }
+  return volume(T)<0 ? T.map(([a,b2,c])=>[a,c,b2]) : T;
+}
+
+/* Cavalier adouci : contour en T arrondi, congé à la jonction, bas des parois arrondi,
+   dos chanfreiné, entrées de rainures et trou adoucis. Les rainures et le trou gardent leurs cotes exactes. */
+function cavalierSDF(p){
+  const s=p.e+p.jeu, C=CAV, {w,tp,D,Dint,depasse,bras,trou}=C, tv=p.bv+p.jt, tu=p.bu+p.jt, zc=D-Dint, H=D+tp;
+  return (u,v,z)=>{
+    const d2=smin(sdRect2(u,v,-depasse,s+depasse,-s-w,w,C.rAngle), sdRect2(u,v,-w,s+w,-s/2,w+bras,C.rAngle), C.kJonction);
+    const a=d2+C.rBas, b=-z+C.rBas;
+    let d=Math.max(Math.hypot(Math.max(a,0),Math.max(b,0))+Math.min(Math.max(a,b),0)-C.rBas, z-H);   // prisme, bas arrondi
+    d=Math.max(d,(d2+z-H+C.chanfrein)*Math.SQRT1_2);                                                   // chanfrein du dos
+    d=smax(d,-sdBox3(u,v,z,-1e3,0,0,1e3,-1e3,zc),C.kInt);                                                // parois côté plâtre raccourcies
+    d=smax(d,-sdBox3(u,v,z,-1e3,1e3,-s,0,-1e3,D),C.kEntree);                                             // rainure A, traversante
+    d=smax(d,-sdBox3(u,v,z,0,s,-s,1e3,-1e3,D),C.kEntree);                                                // rainure B
+    d=smax(d,-sdBox3(u,v,z,s/2-tu/2,s/2+tu/2,trou-tv/2,trou+tv/2,D-1,H+1),C.kTrou);                     // trou du bec
+    return d;
+  };
+}
+function cavalier(p, impression=true, h){
+  const s=p.e+p.jeu, {w,tp,D,depasse,bras}=CAV;
+  let t=surfaceNets(cavalierSDF(p), [-depasse,s+depasse, -s-w,w+bras, 0,D+tp], h||(impression?0.3:1));
   if(!impression) return t; // repère d'utilisation (mm), rainures vers le bas
-  // rotation de 180° autour de X pour imprimer plateau en bas, rainures vers le haut (conserve le sens)
+  // rotation de 180° autour de X pour imprimer dos sur le plateau, rainures vers le haut (conserve le sens)
   t=transform(t,q=>[q[0],-q[1],-q[2]]);
   return toFloor(t);
+}
+
+/* --- Pièce de calibrage : à imprimer avant les cavaliers, mêmes réglages, même sens (fond sur le plateau) ---
+   Rangée du haut : rainures de la largeur de la règle + 0,1 à 0,5 mm, parois de 4 mm comme le cavalier.
+   Rangée du bas : trous du bec + 0,1 à 0,4 mm. Le chiffre gravé à côté = le jeu en dixièmes de mm. */
+const SEG={0:"abcdef",1:"bc",2:"abged",3:"abgcd",4:"fgbc",5:"afgcd",6:"afgedc",7:"abc",8:"abcdefg",9:"abcdfg"};
+function chiffre(ops,ch,x,y,z,hc=6,lc=3.6,tr=0.8,prof=0.6){ // gravé dans la face z, coin bas-gauche en (x,y)
+  const m=hc/2, S={a:[x,x+lc,y+hc-tr,y+hc],b:[x+lc-tr,x+lc,y+m,y+hc],c:[x+lc-tr,x+lc,y,y+m],d:[x,x+lc,y,y+tr],
+    e:[x,x+tr,y,y+m],f:[x,x+tr,y+m,y+hc],g:[x,x+lc,y+m-tr/2,y+m+tr/2]};
+  for(const sg of SEG[ch]){ const [x0,x1,y0,y1]=S[sg]; ops.push(box(x0,x1,y0,y1,z-prof,z+1,true)); }
+}
+const CALIB={rainures:[1,2,3,4,5], trous:[1,2,3,4], paroi:4, fond:4, haut:12, long:14, ecart:4};
+function calibrage(p){
+  const {paroi,fond,haut,long,ecart}=CALIB, ops=[], fosses=[];
+  let x=ecart;
+  const pos=CALIB.rainures.map(j=>{ const s=p.e+j/10, x0=x; x+=s+2*paroi+ecart; return [j,s,x0]; });
+  const W=x, yMin=-34;
+  ops.push(box(0,W,yMin,long,0,fond));                                        // fond commun, 4 mm comme le dos
+  for(const [j,s,x0] of pos){
+    ops.push(box(x0,x0+paroi,0,long,fond,fond+haut), box(x0+paroi+s,x0+2*paroi+s,0,long,fond,fond+haut));
+    chiffre(fosses,String(j),x0+paroi+s/2-1.8,-9,fond);
+  }
+  CALIB.trous.forEach((j,i)=>{
+    const cx=ecart+10+i*((W-2*ecart-20)/(CALIB.trous.length-1)), cy=-19, tu=p.bu+j/10, tv=p.bv+j/10;
+    fosses.push(box(cx-tu/2,cx+tu/2,cy-tv/2,cy+tv/2,-1,fond+1,true));
+    chiffre(fosses,String(j),cx-1.8,cy-tv/2-7.5,fond);
+  });
+  return {tris:toFloor(voxelMesh(ops.concat(fosses))), largeur:W, profondeur:long-yMin};
+}
+/* --- Serre-joint couché (pour la vue 3D seulement), même repère que le cavalier ---
+   Barre horizontale le long de la règle B, au-dessus ; bec fixe dans le trou, pointe dans le creux de la règle ;
+   mâchoire mobile contre la paroi extérieure du cavalier. */
+function serreJoint(p){
+  const s=p.e+p.jeu, {w,D,trou,pointe,gorge}=CAV, uc=s/2, zb=D-pointe+gorge, jaw=-s-w;
+  return voxelMesh([
+    box(uc-5.5, uc+5.5, jaw-11.7-100, trou+p.bv/2, zb, zb+11),          // barre
+    box(uc-p.bu/2, uc+p.bu/2, trou-p.bv/2, trou+p.bv/2, D-pointe, zb),  // bec fixe
+    box(uc-5.5, uc+5.5, jaw-11.7, jaw, 0, zb),                          // mâchoire mobile
+    box(uc-4, uc+4, jaw-11.7-45, jaw-11.7, zb-26, zb)                   // poignée
+  ]);
 }
 /* --- Insert d'accroche « trou de serrure » (noyé dans le dos, perdu) ---
    Repère d'impression : z=0 = fond (côté plâtre profond), z=Ht = face affleurante au dos de la plaque.
@@ -239,7 +364,7 @@ function insert(){
   ];
   return {tris:toFloor(voxelMesh(ops)), ep:Ht};
 }
-/* --- Pige de niveau : se pose à cheval sur une rive, sa pointe indique le niveau du plâtre --- */
+/* --- Pige de niveau : se pose à cheval sur une règle, sa pointe indique le niveau du plâtre --- */
 function pige(p){
   const s=p.e+p.jeu, w=5, drop=(p.Hr-p.T)*10, L=25;
   const ops=[
@@ -290,10 +415,11 @@ function telecharger(tris,name){
 }
 
 /* ============ CALCULS ============ */
-const OV=8; // dépassement des rives au-delà de l'angle (cm) pour poser le cavalier
+const OV=CAV.depasse/10; // dépassement des règles au-delà de l'angle (cm) pour traverser le cavalier
 function params(){
   return {W:val("W"),H:val("H"),T:val("T"),e:val("e"),Hr:val("Hr"),Lk:val("Lk"),m:val("m"),
     ep:val("ep"),pm:val("pm"),bx:val("bx"),by:val("by"),jeu:val("jeu"),dep:val("dep"),
+    bv:val("bv"),bu:val("bu"),jt:val("jt"),
     na:document.getElementById("na").value, da:val("da")};
 }
 function calc(p){
@@ -311,6 +437,9 @@ function calc(p){
   r.platre = r.masseGachee/(1+ratio); r.eau = r.platre*ratio;
   r.poids = r.vol*dens/1000; // kg (approx., le plâtre sec est un peu plus léger)
   r.maxFormat = p.Lk - ecm - OV;
+  // les joues des cavaliers descendent de D dans le moule : le plâtre doit rester 3 mm dessous
+  r.Tmax = Math.floor(p.Hr*10 - CAV.Dint - 3)/10;
+  r.trouV = p.bv + p.jt; r.trouU = p.bu + p.jt;
   // accroches
   let n = p.na==="auto" ? (p.W<20 ? 1 : (p.W<=60 ? 2 : 3)) : parseInt(p.na);
   if(p.na==="auto" && r.poids>25) n=Math.max(n,3);
@@ -329,9 +458,9 @@ function update(){
   // alertes
   const al=[];
   if([p.W,p.H,p.T,p.e,p.Hr].some(v=>!(v>0))) al.push(["Une des dimensions est vide ou nulle.",0]);
-  if(r.rMin>p.Lk) al.push([`Les rives du kit (${fmt(p.Lk,0)} cm) sont trop courtes pour ce format : il faut au moins ${fmt(r.rMin)} cm.`,0]);
-  const marge=(p.Hr-p.T)*10;
-  if(marge<30) al.push([`Rives trop basses : il faut au moins 3 cm entre le plâtre et le haut des rives pour les cavaliers (actuellement ${fmt(marge/10)} cm). Augmentez la hauteur des rives à ${fmt(p.T+3)} cm ou plus.`,0]);
+  if(r.rMin>p.Lk) al.push([`Les règles du kit (${fmt(p.Lk,0)} cm) sont trop courtes pour ce format : il faut au moins ${fmt(r.rMin)} cm. Avec ce kit, le format maximal est de ${fmt(r.maxFormat)} cm de côté.`,0]);
+  if(p.Hr*10<CAV.D+5) al.push([`Règles trop basses : les parois extérieures des cavaliers descendent de ${CAV.D} mm et toucheraient la table. Il faut des règles d'au moins ${fmt((CAV.D+5)/10)} cm de haut.`,0]);
+  if(p.T>r.Tmax) al.push([`Plaque trop épaisse pour des règles de ${fmt(p.Hr)} cm : les parois intérieures des cavaliers descendent de ${fmt(CAV.Dint,0)} mm dans le moule, la plaque doit faire au plus <b>${fmt(r.Tmax)} cm</b>. Réduisez l'épaisseur ou prenez des règles plus hautes.`,0]);
   if(r.nAcc>0 && p.T<2) al.push(["Plaque de moins de 2 cm : l'insert d'accroche (9 mm de profondeur) risque de marquer la face image. Préférez une plaque plus épaisse ou une accroche collée.",0]);
   if(r.poids>15) al.push([`Plaque lourde (≈ ${fmt(r.poids)} kg) : armez le plâtre (filasse ou toile de jute dans la masse) et testez la tenue des inserts avant d'accrocher au mur. Au-delà de 20 kg, prévoyez plutôt un tasseau ou un rail d'accrochage.`,0]);
   if(Math.max(p.W,p.H)>50 && p.T<3.5) al.push(["Grand format peu épais : risque de casse au démoulage. 3,5 à 4 cm d'épaisseur et une armature sont conseillés.",0]);
@@ -341,37 +470,41 @@ function update(){
 
   // fiche
   const rows=[
-    ["<b>1. Feuille imprimée</b>",""],
+    ["§","1 · feuille imprimée"],
     ["Format de la feuille",`<b>${fmt(r.feuilleX)} × ${fmt(r.feuilleY)} cm</b>`],
     ["Image",`${fmt(p.W)} × ${fmt(p.H)} cm, centrée${p.m>0?`, ${fmt(p.m,0)} mm de marge tout autour (imprimer des traits de coupe à l'angle de l'image)`:" (bord à bord)"}`],
-    ["Sens",`Imprimer <b>en miroir</b> (le transfert inverse gauche/droite) — à vérifier selon votre habitude`],
-    ["<b>2. Coffrage</b>",""],
+    ["Sens",`Imprimer <b>en miroir</b> (le transfert inverse gauche et droite), à vérifier selon votre habitude`],
+    ["§","2 · coffrage"],
     ["Dimensions intérieures",`<b>${fmt(p.W)} × ${fmt(p.H)} cm</b>`],
     ["Contrôle d'équerre",`les deux diagonales intérieures doivent mesurer <b>${fmt(r.diag)} cm</b>`],
-    ["Rives (kit)",`4 planches mélaminées identiques : <b>${fmt(p.Lk,0)} × ${fmt(p.Hr)} cm</b>, ép. ${fmt(p.e)} mm (format max. du kit : ${fmt(r.maxFormat)} cm de côté)`],
+    ["Règles (kit)",`4 règles alu creuses identiques : <b>${fmt(p.Lk,0)} cm</b>, section ${fmt(p.Hr*10,0)} × ${fmt(p.e)} mm, posées sur la tranche (format max. du kit : ${fmt(r.maxFormat)} cm de côté)`],
+    ["Perçage des règles",`un trou de <b>${fmt(r.trouV)} × ${fmt(r.trouU)} mm</b> dans la tranche du haut, centré, à ${CAV.trou} mm du bout qui bute contre la règle voisine. Le petit côté (${fmt(r.trouV)} mm) est dans le sens de la règle. Percer, puis mettre aux cotes à la lime : le trou du cavalier sert de gabarit.`],
+    ["Cavaliers",`4, posés sur les angles, dos en haut : chaque règle traverse un cavalier et vient buter contre la suivante`],
+    ["Serre-joints",`4, couchés : le bec (${fmt(p.bu)} × ${fmt(p.bv)} mm) dans le trou du cavalier et de la règle, la mâchoire contre la paroi extérieure du cavalier. En serrant, l'angle est bloqué et fermé.`],
     ["Plateau",`surface plane d'au moins <b>${fmt(Math.ceil(r.plateauX))} × ${fmt(Math.ceil(r.plateauY))} cm</b> (table ou panneau mélaminé)`],
-    ["Hauteur de coulée",`le plâtre arrive à <b>${fmt(p.Hr-p.T)} cm sous le haut des rives</b> (pointe de la pige)`],
-    ["<b>3. Plâtre</b>",""],
+    ["Hauteur de coulée",`le plâtre arrive à <b>${fmt(p.Hr-p.T)} cm sous le haut des règles</b> (pointe de la pige) · épaisseur max. avec ce kit : ${fmt(r.Tmax)} cm`],
+    ["§","3 · plâtre"],
     ["Volume de la plaque",`${fmt(r.vol/1000,2)} litre(s)`],
     ["Plâtre en poudre",`<b>${fmt(r.platre/1000,2)} kg</b> (marge de ${fmt(p.pm,0)} % incluse)`],
     ["Eau",`<b>${fmt(r.eau/1000,2)} kg ≈ ${fmt(r.eau/1000,2)} L</b>`],
     ["Poids de la plaque",`≈ ${fmt(r.poids,1)} kg`],
-    ["<b>4. Accroche</b>",""],
+    ["§","4 · accroche"],
     ["Inserts",r.nAcc? `<b>${r.nAcc}</b>, à enfoncer dans le dos quand le plâtre devient crémeux` : "aucun"],
   ];
   if(r.nAcc){
-    rows.push(["Position",`à <b>${fmt(r.dAcc)} cm</b> de la rive marquée HAUT ; centres à ${r.xAcc.map(x=>fmt(x)+" cm").join(", ")} de la rive gauche (vue de dessus)`]);
-    rows.push(["Sens","la fente étroite (petite encoche) tournée vers la rive HAUT"]);
+    rows.push(["Position",`à <b>${fmt(r.dAcc)} cm</b> de la règle marquée HAUT ; centres à ${r.xAcc.map(x=>fmt(x)+" cm").join(", ")} de la règle gauche (vue de dessus)`]);
+    rows.push(["Sens","la fente étroite (petite encoche) tournée vers la règle HAUT"]);
     rows.push(["Vis au mur","tête ronde ou fraisée Ø ≤ 10 mm, tige Ø ≤ 5 mm (ex. vis 4 × 40), qui dépasse du mur de 5 mm"]);
   }
-  document.getElementById("fiche").innerHTML=rows.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join("");
+  document.getElementById("fiche").innerHTML=rows.map(([a,b])=> a==="§" ? `<tr class="sec"><td colspan="2">${b}</td></tr>` : `<tr><td>${a}</td><td>${b}</td></tr>`).join("");
 
   // téléchargements
   const dl=[
-    ["cavalier","Cavalier d'angle — <b>×4</b>",`Tient deux rives à l'équerre. Imprimer tel quel (rainures vers le haut), PETG ou PLA, 3 périmètres, 20 % de remplissage. Rainures de ${fmt(p.e+p.jeu)} mm pour planches de ${fmt(p.e)} mm.`,true],
-    ["pige","Pige de niveau — <b>×1 ou 2</b>",`À cheval sur une rive, sa pointe descend à ${fmt(p.Hr-p.T)} cm : coulez jusqu'à ce que le plâtre l'effleure. Imprimer à plat.`,true],
-    ["insert",`Insert d'accroche — <b>×${r.nAcc||0}</b>`,"Trou de serrure noyé dans le dos de la plaque. PETG de préférence, 100 % de remplissage. Imprimer tel quel.",r.nAcc>0],
-    ["cadre","Cadre d'une pièce (petits formats)",r.cadreOK?`Remplace rives + cavaliers pour ce format : ${fmt(r.cadreX,0)} × ${fmt(r.cadreY,0)} mm, dépouille ${fmt(p.dep)}°.`:`Ne tient pas sur le plateau (${fmt(r.cadreX,0)} × ${fmt(r.cadreY,0)} mm nécessaires) : utilisez les rives.`,r.cadreOK],
+    ["calibrage","Pièce de calibrage · <b>à imprimer en premier</b>",`Mêmes réglages et même sens que les cavaliers. Rainures de ${fmt(p.e+0.1)} à ${fmt(p.e+0.5)} mm et trous du bec de ${fmt(p.bv+0.1)} × ${fmt(p.bu+0.1)} à ${fmt(p.bv+0.4)} × ${fmt(p.bu+0.4)} mm. Le chiffre gravé est le jeu en dixièmes de mm : prenez la rainure la plus serrée qui glisse sur la règle sans forcer, et le trou le plus serré où le bec entre, puis reportez ces jeux dans « Jeu des rainures » et « Jeu du trou ».`,true],
+    ["cavalier","Cavalier d'angle · <b>×4</b>",`Forme adoucie. Tient deux règles à l'équerre et reçoit le bec du serre-joint. Imprimer tel quel (dos sur le plateau, rainures vers le haut), sans support. Rainures de ${fmt(p.e+p.jeu)} mm pour règles de ${fmt(p.e)} mm, trou de ${fmt(r.trouV)} × ${fmt(r.trouU)} mm. Le fichier fait environ 17 Mo, le calcul prend quelques secondes.`,true],
+    ["pige","Pige de niveau · <b>×1 ou 2</b>",`À cheval sur une règle, sa pointe descend à ${fmt(p.Hr-p.T)} cm : coulez jusqu'à ce que le plâtre l'effleure. Imprimer à plat.`,true],
+    ["insert",`Insert d'accroche · <b>×${r.nAcc||0}</b>`,"Trou de serrure noyé dans le dos de la plaque. PETG de préférence, 100 % de remplissage. Imprimer tel quel.",r.nAcc>0],
+    ["cadre","Cadre d'une pièce (petits formats)",r.cadreOK?`Remplace règles, cavaliers et serre-joints pour ce format : ${fmt(r.cadreX,0)} × ${fmt(r.cadreY,0)} mm, dépouille ${fmt(p.dep)}°.`:`Ne tient pas sur le plateau (${fmt(r.cadreX,0)} × ${fmt(r.cadreY,0)} mm nécessaires) : utilisez les règles.`,r.cadreOK],
   ];
   const box=document.getElementById("dl");
   box.innerHTML=dl.map(([k,t,d,ok])=>`<div>${t}<small>${d}</small></div><div><button data-k="${k}" ${ok?"":"disabled"}>Télécharger .stl</button></div>`).join("");
@@ -379,8 +512,9 @@ function update(){
 }
 function exporter(k){
   const p=params(); const e=String(p.e).replace(".",",");
-  if(k==="cavalier") telecharger(cavalier(p),`cavalier-angle_planche-${e}mm_x4.stl`);
-  if(k==="pige") telecharger(pige(p),`pige-niveau_rives-${p.Hr}cm_plaque-${p.T}cm.stl`);
+  if(k==="calibrage") telecharger(calibrage(p).tris,`calibrage_regle-${e}mm_bec-${String(p.bu).replace(".",",")}x${String(p.bv).replace(".",",")}.stl`);
+  if(k==="cavalier") telecharger(cavalier(p),`cavalier-angle_regle-${e}mm_jeu-${String(p.jeu).replace(".",",")}_x4.stl`);
+  if(k==="pige") telecharger(pige(p),`pige-niveau_regles-${p.Hr}cm_plaque-${p.T}cm.stl`);
   if(k==="insert") telecharger(insert().tris,`insert-accroche-trou-de-serrure.stl`);
   if(k==="cadre") telecharger(cadre(p),`cadre-${p.W}x${p.H}x${p.T}cm_depouille-${p.dep}deg.stl`);
 }
@@ -391,12 +525,12 @@ const A={t:0,playing:false,last:0,steps:[],p:null,r:null};
 function etapes(p,r){
   const s=[
     [1.6,`La feuille imprimée est posée sur la table, <b>encre vers le haut</b>. L'image est imprimée en miroir.`],
-    [2.0,`Les 4 rives glissent en moulinet jusqu'aux cotes intérieures : <b>${fmt(p.W)} × ${fmt(p.H)} cm</b>.`],
-    [1.6,`Les 4 cavaliers se posent sur les angles. Vérifier l'équerre : diagonales = <b>${fmt(r.diag)} cm</b>.`],
-    [1.4,`Boudin de pâte à modeler au pied des rives et dans les angles, démoulant sur les faces intérieures.`],
+    [2.0,`Les 4 règles alu glissent en moulinet jusqu'aux cotes intérieures : <b>${fmt(p.W)} × ${fmt(p.H)} cm</b>.`],
+    [1.6,`Les 4 cavaliers se posent sur les angles, dos en haut. Vérifier l'équerre : diagonales = <b>${fmt(r.diag)} cm</b>.`],
+    [2.0,`On serre les 4 serre-joints couchés : le bec dans le trou du cavalier et de la règle, la mâchoire contre le cavalier. Boudin de pâte à modeler au pied des règles, démoulant sur les faces intérieures.`],
     [2.6,`Coulée : <b>${fmt(r.platre/1000,2)} kg de plâtre</b> dans <b>${fmt(r.eau/1000,2)} L d'eau</b>, jusqu'à la pointe de la pige (<b>${fmt(p.T)} cm</b>).`],
-    [1.6, r.nAcc?`Plâtre crémeux : on enfonce <b>${r.nAcc} insert${r.nAcc>1?"s":""}</b> à ${fmt(r.dAcc)} cm de la rive HAUT, encoche vers le haut.`:`Pas d'insert d'accroche : on laisse prendre.`],
-    [1.8,`Après la prise : on retire les cavaliers et on écarte les rives.`],
+    [1.6, r.nAcc?`Plâtre crémeux : on enfonce <b>${r.nAcc} insert${r.nAcc>1?"s":""}</b> à ${fmt(r.dAcc)} cm de la règle HAUT, encoche vers le haut.`:`Pas d'insert d'accroche : on laisse prendre.`],
+    [1.8,`Après la prise : on desserre les serre-joints, on retire les cavaliers et on écarte les règles.`],
     [2.2,`On retourne la plaque et on décolle la feuille : l'image est <b>à l'endroit</b>. Plaque ≈ ${fmt(r.poids,1)} kg.`],
   ];
   return s;
@@ -411,11 +545,11 @@ function animFrame(){
   const p=A.p, r=A.r; if(!p) return;
   const [i,k0]=etat(A.t), k=ease(k0);
   const ph=(n)=> i<n?0 : i>n?1 : k;          // 0 avant l'étape n, monte pendant, 1 après
-  const rivesIn=ph(1), cav=ph(2)*(1-ph(6)), joint=ph(3)*(1-ph(6)), platre=ph(4), ins=ph(5), ouvre=ph(6), flip=ph(7);
+  const rivesIn=ph(1), cav=ph(2)*(1-ph(6)), joint=ph(3)*(1-ph(6)), serre=ph(3)*(1-ph(6)), platre=ph(4), ins=ph(5), ouvre=ph(6), flip=ph(7);
   const pige= i===4 ? Math.min(1,k0*4)*(k0>0.85?(1-k0)/0.15:1) : 0;
   const W=p.W, H=p.H, loin=Math.max(W,H)*0.6+10;
   const decal=(1-rivesIn)*loin + ouvre*(OV+3);
-  rendu3d(p,r,{rivesIn,cav,joint,platre,ins,ouvre,flip,pige,decal,i,k0});
+  rendu3d(p,r,{rivesIn,cav,joint,serre,platre,ins,ouvre,flip,pige,decal,i,k0});
 
   document.getElementById("aNum").textContent=`${i+1}/${A.steps.length}`;
   document.getElementById("aTxt").innerHTML=A.steps[i][1];
@@ -423,10 +557,11 @@ function animFrame(){
 }
 /* ============ VUE 3D ============
    Petit moteur de rendu maison (tampon de profondeur sur un canvas), sans bibliothèque : fonctionne hors ligne. */
-const V3={yaw:-2.2,pitch:0.62,zoom:1,drag:null,cav:null,cavKey:""};
+const V3={yaw:-2.2,pitch:0.62,zoom:1,drag:null,cav:null,cavKey:"",sj:null};
 const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
-const COL={table:hex("#b9ad98"),feuille:hex("#fbfbfb"),rive:hex("#7a7a7a"),cav:hex("#c8502a"),platre:hex("#f4f2ec"),
-  joint:hex("#6b8fb3"),pige:hex("#222222"),ins:hex("#c8502a")};
+// DA de Laure : l'interface reste en noir, blancs et gris ; seule l'image imprimée a de la couleur
+const COL={table:hex("#e2e0db"),feuille:hex("#ffffff"),rive:hex("#c9c9c6"),cav:hex("#2f2f2f"),platre:hex("#fbfaf7"),
+  joint:hex("#9e9e98"),pige:hex("#111111"),ins:hex("#2f2f2f"),serre:hex("#7d7d7d")};
 const G=[hex("#9fb8a5"),hex("#e8ebe6"),hex("#9a9a96")];
 function imgCol(u,v){ // dégradé de l'image (u gauche→droite, v haut→bas, vue à l'endroit)
   const t=Math.max(0,Math.min(1,(u+v)/2));
@@ -457,13 +592,15 @@ function rendu3d(p,r,st){
   if(st.joint>0.02){ const j=0.7*st.joint;
     ajout(B(-e-j,W+e+j,-e-j,-e,0.08,j),COL.joint); ajout(B(-e-j,W+e+j,H+e,H+e+j,0.08,j),COL.joint);
     ajout(B(-e-j,-e,-e,H+e,0.08,j),COL.joint); ajout(B(W+e,W+e+j,-e,H+e,0.08,j),COL.joint); }
-  // cavaliers (vraie géométrie, posés à cheval sur les rives)
-  if(st.cav>0.02){
-    const key=p.e+"|"+p.jeu; if(V3.cavKey!==key){ V3.cav=cavalier(p,false).map(t=>t.map(q=>q.map(v=>v/10))); V3.cavKey=key; }
-    const z0=Hr-2.5+(1-st.cav)*8;
-    for(const [ox,oy,q] of [[W,0,0],[W,H,1],[0,H,2],[0,0,3]])
-      ajout(V3.cav,COL.cav,null,v=>{ let [x,y]=[v[0],v[1]]; for(let n=0;n<q;n++)[x,y]=[-y,x]; return [ox+x,oy+y,z0+v[2]]; });
-  }
+  // cavaliers (vraie géométrie, posés à cheval sur les règles, dos en haut) et serre-joints couchés
+  const key=[p.e,p.jeu,p.bv,p.bu,p.jt].join("|");
+  if(V3.cavKey!==key){ V3.cav=cavalier(p,false).map(t=>t.map(q=>q.map(v=>v/10))); V3.sj=serreJoint(p).map(t=>t.map(q=>q.map(v=>v/10))); V3.cavKey=key; }
+  const coins=[[W,0,0],[W,H,1],[0,H,2],[0,0,3]];
+  const angle=(ox,oy,q,z0)=>v=>{ let [x,y]=[v[0],v[1]]; for(let n=0;n<q;n++)[x,y]=[-y,x]; return [ox+x,oy+y,z0+v[2]]; };
+  if(st.cav>0.02){ const z0=Hr-CAV.D/10+(1-st.cav)*8;
+    for(const [ox,oy,q] of coins) ajout(V3.cav,COL.cav,null,angle(ox,oy,q,z0)); }
+  if(st.serre>0.02){ const z0=Hr-CAV.D/10+(1-st.serre)*10;
+    for(const [ox,oy,q] of coins) ajout(V3.sj,COL.serre,null,angle(ox,oy,q,z0)); }
   // plâtre (+ inserts) avec retournement autour d'un axe parallèle à Y
   if(st.platre>0.005){
     const zt=0.09+Math.max(0.05,T*st.platre), th=Math.PI*st.flip, lev=Math.sin(Math.PI*st.flip)*(W/2+T+2), zc=0.09+T/2; // se soulève, tourne, se repose image dessus
@@ -479,7 +616,7 @@ function rendu3d(p,r,st){
       ajout(B(x0,x1,y-0.6,y+0.6,z0+up,z1+up),COL.pige); }
 
   // caméra orbitale
-  const span=Math.max(W,H)+2*marge, dist=span*1.35/V3.zoom;
+  const span=Math.max(W,H)+2*marge+20, dist=span*1.35/V3.zoom;
   const cen=[W/2,H/2,Hr*0.3+Math.sin(Math.PI*st.flip)*W*0.3]; // suit la plaque quand elle se retourne
   const eye=[cen[0]+dist*Math.cos(V3.pitch)*Math.cos(V3.yaw), cen[1]+dist*Math.cos(V3.pitch)*Math.sin(V3.yaw), cen[2]+dist*Math.sin(V3.pitch)];
   const nrm=v=>{const l=Math.hypot(...v)||1;return v.map(x=>x/l);};
@@ -488,7 +625,7 @@ function rendu3d(p,r,st){
   const lum=nrm([0.35,-0.55,0.9]);
   const zb=new Float32Array(Wp*Hp); // 1/profondeur : 0 = infini
   const im=ctx.createImageData(Wp,Hp), px=im.data;
-  new Uint32Array(px.buffer).fill(0xFFDCE3E6); // fond #e6e3dc (ordre ABGR)
+  new Uint32Array(px.buffer).fill(0xFFF6F7F7); // fond #f7f7f6 (ordre ABGR)
   const NEAR=1;
   const idb=new Int32Array(Wp*Hp); // identifiant de face, pour tracer les arêtes
   for(let oi=0;oi<obj.length;oi++){ const o=obj[oi];

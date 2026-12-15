@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>coffrage en règles alu · schéma de montage</title>
+<style>
+:root{--font-sans:"Avenir Next","Avenir","Helvetica Neue",Helvetica,Arial,sans-serif;--ink:#111;--muted:#8a8a8a;--line:#ececec;--wash:#f7f7f6;--warn:#b7832f;--spaced:.32em;--spaced-sm:.18em}
+*{box-sizing:border-box}html{-webkit-font-smoothing:antialiased}
+body{margin:0;background:#fff;color:var(--ink);font:13px/1.55 var(--font-sans)}
+::selection{background:#111;color:#fff}
+.page-header{padding:40px 40px 24px;border-bottom:1px solid var(--line)}
+.brand{font-size:15px;font-weight:600;letter-spacing:var(--spaced);text-transform:uppercase;margin-bottom:20px}
+h1{margin:0;font-size:22px;font-weight:500;text-transform:lowercase;letter-spacing:var(--spaced)}
+.page-header p{margin:4px 0 0;color:var(--muted)}
+.content{padding:32px 40px;display:grid;gap:32px;max-width:1100px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px}
+.card-title{padding:12px 20px;border-bottom:1px solid var(--line);font-size:11px;text-transform:uppercase;letter-spacing:var(--spaced-sm);color:var(--muted)}
+.card-body{padding:20px}
+.card-body p{margin:12px 0 0;color:var(--muted);font-size:12px}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--font-sans);font-size:11px;fill:var(--ink)}
+svg .lbl{font-size:10px;letter-spacing:.18em;text-transform:uppercase;fill:var(--muted)}
+svg .cote{font-size:10px;fill:var(--muted);font-variant-numeric:tabular-nums}
+.plan{max-width:560px;margin:0 auto}
+table{width:100%;border-collapse:collapse;text-align:left}
+th{padding:8px 10px;font-size:11px;font-weight:400;text-transform:uppercase;letter-spacing:var(--spaced-sm);color:var(--muted);border-bottom:1px solid var(--line)}
+td{padding:6px 10px;border-bottom:1px solid rgba(236,236,236,.7);font-variant-numeric:tabular-nums}
+.warn{color:var(--warn)}
+</style>
+</head>
+<body>
+<header class="page-header">
+  <div class="brand">LAURE SÉE</div>
+  <h1>coffrage en règles alu</h1>
+  <p>Schéma de montage d’après « Détail Vé EXPLICATION » · cavalier · règles Taliaplast 50 × 15 mm · serre-joint MAXPOWER couché</p>
+</header>
+
+<main class="content">
+
+<section class="card">
+  <div class="card-title">1 · coupe longitudinale, le serrage couché</div>
+  <div class="card-body">
+  <svg viewBox="-140 -100 330 150" aria-label="Coupe du serrage, serre-joint couché">
+    <defs>
+      <pattern id="h" width="2.4" height="2.4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <line x1="0" y1="0" x2="0" y2="2.4" stroke="#111" stroke-width=".45"/>
+      </pattern>
+      <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#111"/>
+      </marker>
+    </defs>
+
+    <!-- règle A, coupée en travers (50 × 15, creuse) -->
+    <path d="M -0.2 -22.2 H 14.8 V 27.8 H -0.2 Z M 1.3 -20.7 V 26.3 H 13.3 V -20.7 Z" fill="#d9d9d7" fill-rule="evenodd" stroke="#111" stroke-width=".4"/>
+    <!-- règle B, creuse, en long, butée contre A -->
+    <path d="M 14.8 -22.2 H 150 V 27.8 H 14.8 Z M 14.8 -20.7 H 150 V 26.3 H 14.8 Z" fill="#d9d9d7" fill-rule="evenodd" stroke="#111" stroke-width=".4"/>
+    <rect x="34.3" y="-22.2" width="11" height="1.5" fill="#fff"/>
+    <!-- coupure de la règle B -->
+    <path d="M 148 -23 l 4 12 l -4 12 l 4 12 l -4 12 l 4 12" fill="none" stroke="#8a8a8a" stroke-width=".6"/>
+
+    <!-- cavalier (retourné : dos en haut, rainures vers le bas) -->
+    <rect x="-4.17" y="-26.25" width="38.13" height="4" fill="url(#h)" stroke="#111" stroke-width=".5"/>
+    <rect x="45.3" y="-26.25" width="3.89" height="4" fill="url(#h)" stroke="#111" stroke-width=".5"/>
+    <rect x="-4.17" y="-22.25" width="4" height="22.25" fill="url(#h)" stroke="#111" stroke-width=".5"/>
+
+    <!-- serre-joint : barre couchée, mâchoire mobile, bec -->
+    <rect x="-114.3" y="-83.8" width="159.6" height="11" fill="#111"/>
+    <rect x="-15.9" y="-72.9" width="11.7" height="72.9" fill="#111"/>
+    <rect x="34.3" y="-72.8" width="11" height="60.3" fill="#111"/>
+
+    <!-- coupure de la barre côté poignée -->
+    <path d="M -114.3 -85 v 13" stroke="#fff" stroke-width="0"/>
+    <text x="-113" y="-87" class="cote" style="font-size:4px">vers la poignée et la mâchoire mobile</text>
+
+    <!-- efforts -->
+    <line x1="-34" y1="-40" x2="-18" y2="-40" stroke="#111" stroke-width=".6" marker-end="url(#ar)"/>
+    <line x1="64" y1="-40" x2="48" y2="-40" stroke="#111" stroke-width=".6" marker-end="url(#ar)"/>
+    <text x="-39" y="-44" text-anchor="end" style="font-size:4.2px">la mâchoire pousse</text>
+    <text x="-39" y="-39" text-anchor="end" class="cote" style="font-size:3.6px">la paroi extérieure du cavalier</text>
+
+    <!-- repères -->
+    <g stroke="#111" stroke-width=".3">
+      <line x1="45.3" y1="-58" x2="70" y2="-62"/>
+      <line x1="46" y1="-24" x2="70" y2="-29"/>
+      <line x1="60" y1="5" x2="75" y2="5" stroke="none"/>
+      <line x1="-4.2" y1="-12" x2="-40" y2="-14"/>
+      <line x1="5" y1="30" x2="5" y2="40"/>
+    </g>
+    <text x="72" y="-63" style="font-size:4.2px">bec du serre-joint</text>
+    <text x="72" y="-58.5" class="cote" style="font-size:3.6px">11 mm · longueur utile 60 mm · pointe dans le creux de la règle</text>
+    <text x="72" y="-30" style="font-size:4.2px">cavalier retourné : dos en haut</text>
+    <text x="72" y="-25.5" class="cote" style="font-size:3.6px">trou 11 × 11 dans le dos, et dans la règle juste dessous</text>
+    <text x="68" y="-42" style="font-size:4.2px">le bec retient</text><text x="68" y="-37.5" class="cote" style="font-size:3.6px">le dos et la règle</text>
+    <text x="-42" y="-15" text-anchor="end" style="font-size:4.2px">paroi de la rainure A</text>
+    <text x="-42" y="-10.5" text-anchor="end" class="cote" style="font-size:3.6px">4 mm</text>
+    <text x="3" y="45" text-anchor="middle" style="font-size:4.2px">règle A</text>
+    <text x="3" y="49" text-anchor="middle" class="cote" style="font-size:3.6px">vue en bout</text>
+    <text x="70" y="8" style="font-size:4.2px">règle B, alu creuse 50 × 15</text>
+    <text x="70" y="12.5" class="cote" style="font-size:3.6px">bout contre la face de A</text>
+    <text x="62" y="-90" style="font-size:4.2px">barre du serre-joint, couchée</text>
+    <text x="62" y="-85.5" class="cote" style="font-size:3.6px">parallèle à la règle B</text>
+    <line x1="60" y1="-88" x2="48" y2="-80" stroke="#111" stroke-width=".3"/>
+  </svg>
+  <p>Le serre-joint est <strong style="font-weight:500">couché</strong> : sa barre est horizontale, au-dessus de la règle B, et ses deux mors sont tournés vers le bas. Le bec fixe traverse le dos du cavalier et la paroi haute de la règle B, et sa pointe arrive dans le creux de la règle. La mâchoire mobile appuie sur la paroi extérieure du cavalier. En serrant, la chaîne se tend : paroi du cavalier, règle A, bout de la règle B, trou de la règle B, bec. L’angle est bloqué et fermé.</p>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-title">2 · vue de dessus, le moulinet</div>
+  <div class="card-body">
+  <div class="plan">
+  <svg viewBox="-190 -190 740 740" aria-label="Vue de dessus du coffrage">
+    <defs>
+      <pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <line x1="0" y1="0" x2="0" y2="4" stroke="#111" stroke-width="0.8"/>
+      </pattern>
+      <rect id="regle" x="-15" y="-140" width="15" height="500" fill="#f7f7f6" stroke="#8a8a8a" stroke-width="1"/>
+      <g id="cav">
+        <g transform="translate(-14.83,-15.21)">
+          <polygon points="-4.17,-18.79 18.83,-18.79 18.83,-3.79 49.19,-3.79 49.19,19.21 18.83,19.21 18.83,34.21 -4.17,34.21"
+                   fill="url(#hatch)" fill-opacity=".35" stroke="#111" stroke-width="1.2"/>
+          <rect x="34.3" y="2.21" width="11" height="11" fill="#fff" stroke="#111" stroke-width="1"/>
+        </g>
+      </g>
+    </defs>
+    <rect x="0" y="0" width="360" height="360" fill="#fff" stroke="#ececec" stroke-dasharray="4 4"/>
+    <text x="180" y="176" text-anchor="middle" class="lbl">plaque de plâtre</text>
+    <text x="180" y="192" text-anchor="middle" class="cote">intérieur réglable · jusqu’à ≈ 465 × 465 mm</text>
+    <use href="#regle"/>
+    <use href="#regle" transform="rotate(90 180 180)"/>
+    <use href="#regle" transform="rotate(180 180 180)"/>
+    <use href="#regle" transform="rotate(270 180 180)"/>
+    <use href="#cav"/>
+    <use href="#cav" transform="rotate(90 180 180)"/>
+    <use href="#cav" transform="rotate(180 180 180)"/>
+    <use href="#cav" transform="rotate(270 180 180)"/>
+    <!-- serre-joint couché sur le coin haut-gauche : barre le long de la règle B, mors vers le bas -->
+    <rect x="-129" y="-13" width="160" height="11" fill="#111" fill-opacity=".85"/>
+    <rect x="-31" y="-13" width="11.7" height="11" fill="#111"/>
+    <rect x="19.5" y="-13" width="11" height="11" fill="#111"/>
+    <text x="-178" y="16" class="lbl">serre-joint couché</text><text x="-178" y="30" class="cote">un par angle</text>
+    <line x1="-110" y1="-60" x2="-18" y2="-20" stroke="#111" stroke-width=".8"/>
+    <text x="-178" y="-66" class="lbl">cavalier (×4)</text>
+    <line x1="-120" y1="80" x2="-16" y2="80" stroke="#111" stroke-width=".8"/>
+    <text x="-178" y="68" class="lbl">règle alu</text>
+    <text x="-178" y="96" class="cote">50 cm · ×4</text>
+  </svg>
+  </div>
+  <p>Chaque règle traverse un cavalier et vient buter contre la face intérieure de la suivante. On fait glisser les règles pour régler le format. Le serre-joint est dessiné sur un seul angle : il en faut un par angle, tous dans le même sens.</p>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-title">ce que j’ai relevé dans le fichier</div>
+  <div class="card-body">
+  <table>
+    <thead><tr><th>élément</th><th>cote</th><th>remarque</th></tr></thead>
+    <tbody>
+      <tr><td>Cavalier</td><td>53 × 53 × 26,25 mm</td><td>Dos de 4 mm en haut (Z 22,25 à 26,25), rainures ouvertes vers le bas</td></tr>
+      <tr><td>Rainures</td><td>15,00 mm</td><td class="warn">Aucun jeu avec une règle de 15 mm : prévoir 15,3 à 15,4 mm</td></tr>
+      <tr><td>Règles</td><td>50 × 15 mm, creuses</td><td>Dessinées de Z −27,8 à 22,2 : le haut de la règle touche le dessous du dos</td></tr>
+      <tr><td>Trou du cavalier</td><td>11,00 × 11,00 mm</td><td>Bec réel 11 × 6,5 mm, les 6,5 mm dans le sens de la règle B. Le générateur fait le trou à 6,8 × 11,3 mm (jeu 0,3 mm)</td></tr>
+      <tr><td>Trou de la règle</td><td>à 19,5 mm du bout</td><td>Le bec fait 11 mm : le trou, juste dessous, doit tomber dans le creux de la règle</td></tr>
+      <tr><td>Serre-joint</td><td>gorge ≈ 60 mm</td><td>Bec fixe de 60 mm sous la barre, mâchoire mobile appuyée sur la paroi de 26 mm du cavalier</td></tr>
+      <tr><td>Écart entre mors</td><td>38,5 mm</td><td>Du dehors de la paroi du cavalier au bord du trou : c’est ce que le serre-joint comprime</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+</main>
+</body>
+</html>
