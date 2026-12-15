@@ -502,6 +502,7 @@ function update(){
   const dl=[
     ["calibrage","Pièce de calibrage · <b>à imprimer en premier</b>",`Mêmes réglages et même sens que les cavaliers. Rainures de ${fmt(p.e+0.1)} à ${fmt(p.e+0.5)} mm et trous du bec de ${fmt(p.bv+0.1)} × ${fmt(p.bu+0.1)} à ${fmt(p.bv+0.4)} × ${fmt(p.bu+0.4)} mm. Le chiffre gravé est le jeu en dixièmes de mm : prenez la rainure la plus serrée qui glisse sur la règle sans forcer, et le trou le plus serré où le bec entre, puis reportez ces jeux dans « Jeu des rainures » et « Jeu du trou ».`,true],
     ["cavalier","Cavalier d'angle · <b>×4</b>",`Forme adoucie. Tient deux règles à l'équerre et reçoit le bec du serre-joint. Imprimer tel quel (dos sur le plateau, rainures vers le haut), sans support. Rainures de ${fmt(p.e+p.jeu)} mm pour règles de ${fmt(p.e)} mm, trou de ${fmt(r.trouV)} × ${fmt(r.trouU)} mm. Le fichier fait environ 17 Mo, le calcul prend quelques secondes.`,true],
+    ["cavalier2","Cavalier d'angle · <b>2 jeux d'essai</b> (serré et large)",`Deux fichiers pour être sûr que ça s'ajuste : <b>serré</b> = jeu des rainures ${fmt(Math.max(0,p.jeu-0.1),1)} mm et jeu du trou ${fmt(Math.max(0,p.jt-0.1),1)} mm, <b>large</b> = ${fmt(p.jeu+0.1,1)} mm et ${fmt(p.jt+0.1,1)} mm. Imprimez un cavalier de chaque, gardez celui qui glisse sur la règle sans forcer et sans jeu visible, puis reportez ses jeux dans les champs du formulaire. Le navigateur peut demander d'autoriser deux téléchargements.`,true],
     ["pige","Pige de niveau · <b>×1 ou 2</b>",`À cheval sur une règle, sa pointe descend à ${fmt(p.Hr-p.T)} cm : coulez jusqu'à ce que le plâtre l'effleure. Imprimer à plat.`,true],
     ["insert",`Insert d'accroche · <b>×${r.nAcc||0}</b>`,"Trou de serrure noyé dans le dos de la plaque. PETG de préférence, 100 % de remplissage. Imprimer tel quel.",r.nAcc>0],
     ["cadre","Cadre d'une pièce (petits formats)",r.cadreOK?`Remplace règles, cavaliers et serre-joints pour ce format : ${fmt(r.cadreX,0)} × ${fmt(r.cadreY,0)} mm, dépouille ${fmt(p.dep)}°.`:`Ne tient pas sur le plateau (${fmt(r.cadreX,0)} × ${fmt(r.cadreY,0)} mm nécessaires) : utilisez les règles.`,r.cadreOK],
@@ -514,6 +515,11 @@ function exporter(k){
   const p=params(); const e=String(p.e).replace(".",",");
   if(k==="calibrage") telecharger(calibrage(p).tris,`calibrage_regle-${e}mm_bec-${String(p.bu).replace(".",",")}x${String(p.bv).replace(".",",")}.stl`);
   if(k==="cavalier") telecharger(cavalier(p),`cavalier-angle_regle-${e}mm_jeu-${String(p.jeu).replace(".",",")}_x4.stl`);
+  if(k==="cavalier2"){
+    const v=[["serre",-0.1],["large",0.1]];
+    v.forEach(([nom,dj],i)=>setTimeout(()=>{ const q=Object.assign({},p,{jeu:Math.max(0,p.jeu+dj),jt:Math.max(0,p.jt+dj)});
+      telecharger(cavalier(q),`cavalier-angle_essai-${nom}_jeu-${String(q.jeu.toFixed(1)).replace(".",",")}_trou-${String(q.jt.toFixed(1)).replace(".",",")}.stl`); },i*2500));
+  }
   if(k==="pige") telecharger(pige(p),`pige-niveau_regles-${p.Hr}cm_plaque-${p.T}cm.stl`);
   if(k==="insert") telecharger(insert().tris,`insert-accroche-trou-de-serrure.stl`);
   if(k==="cadre") telecharger(cadre(p),`cadre-${p.W}x${p.H}x${p.T}cm_depouille-${p.dep}deg.stl`);

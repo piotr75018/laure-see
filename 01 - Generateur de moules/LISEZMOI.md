@@ -67,6 +67,10 @@ Si le format tient sur le plateau de l'imprimante 3D, l'outil propose aussi un *
 
 La pièce de calibrage (`calibrage…stl`) se télécharge dans l'outil. Elle s'imprime vite et évite de rater 4 cavaliers.
 
+### Pour être sûr que ça s'ajuste : deux jeux d'essai
+
+Le bouton **« Cavalier d'angle · 2 jeux d'essai »** télécharge deux cavaliers, un **serré** (jeu des rainures et du trou réduits de 0,1 mm) et un **large** (augmentés de 0,1 mm). Imprimez-en un de chaque, essayez-les sur une règle et sur le bec du serre-joint, et gardez celui qui glisse sans forcer et sans jeu visible. Reportez ensuite ses jeux (indiqués dans le nom du fichier) dans les champs « Jeu des rainures » et « Jeu du trou », puis imprimez les 4 cavaliers. Le navigateur peut demander d'autoriser deux téléchargements.
+
 - **Rangée du haut** : 5 rainures, de la largeur de la règle + 0,1 mm jusqu'à + 0,5 mm. Les parois font 4 mm, comme celles du cavalier, et sont imprimées dans le même sens.
 - **Rangée du bas** : 4 trous pour le bec, de + 0,1 mm à + 0,4 mm.
 - **Le chiffre gravé** est le jeu en dixièmes de mm : « 3 » veut dire 0,3 mm.
