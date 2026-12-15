@@ -67,6 +67,13 @@ Si le format tient sur le plateau de l'imprimante 3D, l'outil propose aussi un *
 
 La pièce de calibrage (`calibrage…stl`) se télécharge dans l'outil. Elle s'imprime vite et évite de rater 4 cavaliers.
 
+### Buse neuve (0,4 mm)
+
+Une buse neuve donne un trait régulier et des cotes fidèles : c'est le meilleur moment pour caler les jeux. Avant d'imprimer les pièces :
+1. Lancez une première impression de nettoyage (le filament purge l'huile et les résidus de fabrication), ou purgez à la main.
+2. Dans Bambu Studio, laissez cochée la **calibration dynamique du débit** au lancement de l'impression, ou faites une fois la calibration « Débit » du menu Calibration.
+3. Imprimez la pièce de calibrage et les 2 cavaliers d'essai **avec cette buse**, puis notez les jeux retenus : ils ne valent que pour elle. Si vous changez de buse, ou quand elle s'use (au bout de plusieurs mois), refaites le calibrage.
+
 ### Pour être sûr que ça s'ajuste : deux jeux d'essai
 
 Le bouton **« Cavalier d'angle · 2 jeux d'essai »** télécharge deux cavaliers, un **serré** (jeu des rainures et du trou réduits de 0,1 mm) et un **large** (augmentés de 0,1 mm). Imprimez-en un de chaque, essayez-les sur une règle et sur le bec du serre-joint, et gardez celui qui glisse sans forcer et sans jeu visible. Reportez ensuite ses jeux (indiqués dans le nom du fichier) dans les champs « Jeu des rainures » et « Jeu du trou », puis imprimez les 4 cavaliers. Le navigateur peut demander d'autoriser deux téléchargements.
