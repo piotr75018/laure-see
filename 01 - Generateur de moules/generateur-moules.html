@@ -24,6 +24,7 @@ main{display:grid;grid-template-columns:340px 1fr;min-height:calc(100vh - 150px)
 form{border-right:1px solid var(--line);padding:24px 24px 40px}
 fieldset{border:0;border-top:1px solid var(--line);margin:0 0 8px;padding:14px 0 6px}
 fieldset:first-child{border-top:0;padding-top:0}
+fieldset.cache{display:none}
 legend{font-size:11px;letter-spacing:var(--spaced-sm);text-transform:uppercase;color:var(--muted);padding:0 6px 0 0}
 label{display:grid;grid-template-columns:1fr 92px;align-items:center;gap:8px;margin:8px 0;font-size:13px}
 label small{display:block;color:var(--muted);font-size:11.5px;line-height:1.35}
@@ -111,9 +112,29 @@ tr.sec td{padding:22px 0 8px;color:var(--ink);font-size:11px;letter-spacing:var(
   </fieldset>
   <fieldset>
     <legend>accroche au dos</legend>
-    <label><span>Nombre d'inserts</span>
+    <label><span>Système<small>aimants : plat d'acier collé dans un creux moulé · inserts : trou de serrure</small></span>
+      <select id="sa"><option value="plaque">aimants</option><option value="insert">inserts</option></select></label>
+    <label><span>Nombre d'aimants / d'inserts<small>auto = selon le poids et la largeur</small></span>
       <select id="na"><option value="auto">auto</option><option value="0">aucun</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label>
-    <label><span>Distance au bord du haut (cm)<small>vide = automatique</small></span><input id="da" type="number" step="0.5" min="2" placeholder="auto"></label>
+    <label><span>Distance au bord du haut (cm)<small>au centre de l'accroche · vide = automatique</small></span><input id="da" type="number" step="0.5" min="2" placeholder="auto"></label>
+  </fieldset>
+  <fieldset class="si-plaque">
+    <legend>plat d'acier · collé au dos</legend>
+    <label><span>Longueur (mm)<small>à l'horizontale, une seule pièce</small></span><input id="pl" type="number" step="1" min="20" value="120"></label>
+    <label><span>Largeur (mm)</span><input id="ph" type="number" step="1" min="10" value="40"></label>
+    <label><span>Épaisseur (mm)<small>acier doux, pas d'inox ni d'alu</small></span><input id="pe" type="number" step="0.1" min="0.3" value="2"></label>
+    <label><span>Rayon des angles (mm)<small>0 = angles vifs</small></span><input id="pr" type="number" step="0.5" min="0" value="0"></label>
+  </fieldset>
+  <fieldset class="si-plaque">
+    <legend>barre d'appui · acier plein</legend>
+    <label><span>Côté de la barre (mm)<small>section carrée, à mesurer au pied à coulisse</small></span><input id="ba" type="number" step="0.1" min="10" value="30"></label>
+  </fieldset>
+  <fieldset class="si-plaque">
+    <legend>aimant · vissé au mur</legend>
+    <label><span>Diamètre (mm)</span><input id="ad" type="number" step="0.5" min="5" value="25"></label>
+    <label><span>Hauteur hors du mur (mm)<small>vis serrée, à mesurer</small></span><input id="ah" type="number" step="0.1" min="1" value="7"></label>
+    <label><span>Force annoncée (kg)<small>voir la fiche de l'aimant</small></span><input id="af" type="number" step="1" min="1" value="20"></label>
+    <label><span>Dépassement de l'aimant (mm)<small>l'aimant touche l'acier avant que le plâtre touche le mur</small></span><input id="as" type="number" step="0.1" min="0" value="0.2"></label>
   </fieldset>
   <fieldset>
     <legend>imprimante 3D</legend>
@@ -128,7 +149,7 @@ tr.sec td{padding:22px 0 8px;color:var(--ink);font-size:11px;letter-spacing:var(
   <h2>Le montage en 3D</h2>
   <div class="anim">
     <canvas id="a3d"></canvas>
-    <div class="legende">Glisser pour tourner · molette pour zoomer · double-clic pour recadrer. Gris clair : règles alu · noir : cavaliers et inserts imprimés · gris moyen : serre-joints · gris foncé : pâte à modeler.</div>
+    <div class="legende">Glisser pour tourner · molette pour zoomer · double-clic pour recadrer. Gris clair : règles alu · noir : pièces imprimées (cavaliers, potences, contre-forme, inserts) · gris moyen : serre-joints · gris acier : barre d'appui · gris foncé : pâte à modeler.</div>
     <div class="etape"><span id="aNum">1/8</span><span id="aTxt"></span></div>
     <div class="ctrl">
       <button type="button" id="aPrev" title="Étape précédente">◀</button>
@@ -375,6 +396,93 @@ function pige(p){
   ];
   return toFloor(voxelMesh(ops)); // profil dans XY, épaisseur 12 mm en Z : s'imprime à plat
 }
+/* --- Accroche par aimants : barre d'appui en acier, 2 potences, 1 contre-forme ---
+   Une barre d'acier pleine, de section carrée, traverse le moule parallèlement à la règle HAUT. Elle repose sur deux
+   potences identiques, posées à cheval sur les règles de gauche et de droite comme des cavaliers, et libres d'y coulisser
+   (celle de droite est la même pièce tournée d'un demi-tour). La contre-forme est un fourreau qui coulisse sur la barre ;
+   une vis papillon M5 la plaque sous la barre : le dessous de la barre donne la hauteur, la pièce ne peut ni tourner
+   (barre carrée) ni flotter. Sous le fourreau, une cloche descend jusqu'à la bordure (son dessous = niveau de coulée),
+   puis le relief moule le creux du plat d'acier : appui plat sur le pourtour, cuvette à colle au centre, fond en pointe
+   douce qui chasse l'air vers les bords. */
+const ACC={jeu:0.5, appui:3, cuv:1.5, depouille:3, tf:2, rebord:3,
+  // potence (repère : u en travers de la règle, règle en u∈[−s,0], moule en u>0 ; v le long de la règle ; z depuis la table)
+  // fourreau fermé autour de la barre : un trou carré simple
+  wo:5, wi:4, Do:20, tp:6, pw:5, pj:10, rond:3, rB:1.6, kE:1.2, kI:2,
+  // contre-forme (repère : x le long de la barre, y en travers, z depuis la table)
+  jb:0.4, wS:4, wB:4, wT:10, kS:4, kBord:2, vis:5.5, ecrouS:8.4, ecrouE:4.4};
+function potenceGeo(p){
+  const C=ACC, s=p.e+p.jeu, zr=p.Hr*10, zl=p.T*10, zbar=zr+C.tp, a=p.ba, h=a/2+C.jb;
+  const zh=zbar+a+C.jb, ztop=zh+C.pj, Di=Math.max(0,Math.min(12,zr-zl-3)), uc=(-s-C.wo+C.wi)/2;
+  const vf=h+C.pw;                                               // face avant : une paroi de même épaisseur que le dos
+  return {s,zr,zbar,zh,ztop,h,vf,Di,uc, bounds:[-s-C.wo-1,C.wi+1,-h-C.pw-1,vf+1,zr-C.Do-1,ztop+1],
+    taille:[s+C.wo+C.wi, vf+h+C.pw, ztop-(zr-C.Do)]};
+}
+/* La barre passe dans un fourreau fermé qui l'enveloppe sur ses quatre faces : posée sur le fond, elle est serrée par
+   une vis papillon M5 qui traverse le dessus (écrou glissé dans une fente). Dessous, la potence reprend la forme du cavalier : contour arrondi, bas des
+   pattes arrondi, entrée de rainure adoucie, patte intérieure courte qui reste hors du plâtre. */
+function potenceSDF(g){
+  const C=ACC, {s,zr,zbar,zh,ztop,h,vf,Di,uc}=g, rh=C.vis/2, zn=zh+C.pj/2;
+  return (u,v,z)=>{
+    const d2=sdRect2(u,v,-s-C.wo,C.wi,-h-C.pw,vf,C.rond);
+    const a=d2+C.rB, b=(zr-C.Do)-z+C.rB;
+    let d=Math.max(Math.hypot(Math.max(a,0),Math.max(b,0))+Math.min(Math.max(a,b),0)-C.rB, z-ztop);
+    d=smax(d,-sdBox3(u,v,z,-s,0,-1e3,1e3,-1e3,zr),C.kE);              // rainure de la règle
+    d=smax(d,-sdBox3(u,v,z,0,1e3,-1e3,1e3,-1e3,zr-Di),C.kI);          // patte intérieure courte, hors du plâtre
+    d=smax(d,-sdBox3(u,v,z,-1e3,1e3,-h,h,zbar,zh),C.kE);              // passage de la barre : trou carré, entrées adoucies
+    // vis : trou en goutte d'eau (pointe vers le haut à l'impression), écrou glissé par le bord ouvert de la mâchoire
+    const du=u-uc, cercle=Math.hypot(du,v)-rh, goutte=Math.max((Math.abs(du)+Math.abs(v)-rh*Math.SQRT2)*Math.SQRT1_2,-v);
+    d=Math.max(d,-Math.max(Math.min(cercle,goutte),zh-1-z,z-ztop-1));
+    d=Math.max(d,-sdBox3(u,v,z,uc-C.ecrouS/2,uc+C.ecrouS/2,-C.ecrouS/Math.sqrt(3),vf+1,zn-C.ecrouE/2,zn+C.ecrouE/2));
+    return d;
+  };
+}
+function potence(p,impression=true,h){
+  const g=potenceGeo(p);
+  let t=surfaceNets(potenceSDF(g), g.bounds, h||(impression?0.3:1.3));
+  if(!impression) return t;
+  t=transform(t,q=>[q[0],-q[2],q[1]]); // couchée sur le flanc : rainure et passage de la barre horizontaux (le dessus du trou se fait en pont)
+  return toFloor(t);
+}
+function contreFormeGeo(p,r){
+  const C=ACC, a=p.ba, zbar=p.Hr*10+C.tp, zl=p.T*10, ta=Math.tan(C.depouille*Math.PI/180);
+  const hx0=r.creuxX/2, hy0=r.creuxY/2, P=r.P, zb=zl-P;
+  const hxT=hx0+P*ta, cy=hy0+P*ta+C.rebord, zft=zl+C.tf;
+  const ys=a/2+C.jb+C.wS, zs0=zbar-C.wB, zs1=zbar+a+C.jb+C.wT, zn=zbar+a+C.jb+C.wT/2;
+  return {a,zbar,zl,ta,hx0,hy0,P,zb,hxT,cy,zft,ys,zs0,zs1,zn,rr:r.rCreux,
+    bounds:[-hxT-1,hxT+1,-Math.max(ys,cy)-1,Math.max(ys,cy)+1,zb-C.cuv-1,zs1+1],
+    long:2*hxT, large:2*Math.max(ys,cy), haut:zs1-(zb-C.cuv)};
+}
+function contreFormeSDF(g){
+  const C=ACC, {a,zbar,ta,hx0,hy0,zb,zl,hxT,cy,zft,ys,zs0,zs1,zn,rr}=g;
+  const hxI=hx0-C.appui, hyI=hy0-C.appui, ramp=Math.max(1,Math.min(hxI,hyI)), rh=C.vis/2, dy=Math.abs(ys-cy)||1;
+  return (x,y,z)=>{
+    const bx=Math.abs(x)-hxT;                                                    // bouts plans
+    const four=Math.max(sdRect2(y,z,-ys,ys,zs0,zs1,C.rond),bx);                 // fourreau autour de la barre
+    const demi=cy+(ys-cy)*Math.min(1,Math.max(0,(z-zft)/dy));                   // cloche à 45° jusqu'à la bordure
+    const cloche=Math.max((Math.abs(y)-demi)*Math.SQRT1_2,zft-z,z-zs0-1,bx);
+    const bord=Math.max(Math.abs(y)-cy,z-zft,zl-z,bx);                           // dessous = niveau de coulée
+    const k=Math.max(0,z-zb), hx=hx0+k*ta, hy=hy0+k*ta;                          // relief avec dépouille
+    const dR2=sdRect2(x,y,-hx,hx,-hy,hy,rr+k*ta);
+    const dI=sdRect2(x,y,-hxI,hxI,-hyI,hyI,Math.max(0,rr-C.appui));
+    const fond=zb-C.cuv*Math.min(1,Math.max(0,-dI)/ramp);                        // appui plat, cuvette en pointe douce
+    const relief=Math.max(dR2,fond-z,z-zl-0.5);
+    let d=smin(four,smin(Math.min(cloche,bord),relief,C.kBord),C.kS);           // arête du creux arrondie
+    d=Math.max(d,bx);
+    d=smax(d,-sdBox3(x,y,z,-1e3,1e3,-a/2-C.jb,a/2+C.jb,zbar,zbar+a+C.jb),C.kE*0.5); // passage de la barre
+    // vis papillon M5 au milieu du dessus : trou en goutte d'eau (pointe vers le haut à l'impression), écrou glissé par le bout
+    const cercle=Math.hypot(x,y)-rh, goutte=Math.max((Math.abs(x)+Math.abs(y)-rh*Math.SQRT2)*Math.SQRT1_2,-x);
+    d=Math.max(d,-Math.max(Math.min(cercle,goutte),zbar+a-z,z-zs1-1));
+    d=Math.max(d,-sdBox3(x,y,z,-C.ecrouS/Math.sqrt(3),hxT+1,-C.ecrouS/2,C.ecrouS/2,zn-C.ecrouE/2,zn+C.ecrouE/2));
+    return d;
+  };
+}
+function contreForme(p,r,impression=true,h){
+  const g=contreFormeGeo(p,r);
+  let t=surfaceNets(contreFormeSDF(g), g.bounds, h||(impression?0.5:2.4));
+  if(!impression) return t;
+  t=transform(t,q=>[-q[2],q[1],q[0]]); // debout : un bout sur le plateau, la barre passe à la verticale, sans support
+  return toFloor(t);
+}
 /* --- Cadre imprimé d'une pièce (petits formats), avec dépouille ---
    Profil (d = décalage vers l'extérieur depuis le bord de la plaque, z) balayé autour du rectangle. */
 function cadre(p){
@@ -420,8 +528,13 @@ function params(){
   return {W:val("W"),H:val("H"),T:val("T"),e:val("e"),Hr:val("Hr"),Lk:val("Lk"),m:val("m"),
     ep:val("ep"),pm:val("pm"),bx:val("bx"),by:val("by"),jeu:val("jeu"),dep:val("dep"),
     bv:val("bv"),bu:val("bu"),jt:val("jt"),
-    na:document.getElementById("na").value, da:val("da")};
+    sa:document.getElementById("sa").value, na:document.getElementById("na").value, da:val("da"),
+    pl:val("pl"),ph:val("ph"),pe:val("pe"),pr:val("pr"),ad:val("ad"),ah:val("ah"),af:val("af"),as:val("as"),ba:val("ba")};
 }
+// part de la force annoncée qui retient la plaque en glissement (aimant chargé de côté, sur une tôle mince) : estimation prudente
+const GLISSE=0.15, SECU=2;
+// distance mini (cm) entre le bord du haut et l'axe de la barre : les potences (50 mm le long de la règle) restent loin des cavaliers
+const D_MIN=6;
 function calc(p){
   const r={}; const ecm=p.e/10;
   r.rLong = p.W + ecm + OV;  // rives Sud/Nord
@@ -441,11 +554,46 @@ function calc(p){
   r.Tmax = Math.floor(p.Hr*10 - CAV.Dint - 3)/10;
   r.trouV = p.bv + p.jt; r.trouU = p.bu + p.jt;
   // accroches
-  let n = p.na==="auto" ? (p.W<20 ? 1 : (p.W<=60 ? 2 : 3)) : parseInt(p.na);
-  if(p.na==="auto" && r.poids>25) n=Math.max(n,3);
-  r.nAcc=n;
-  r.dAcc = isNaN(p.da) ? Math.max(3, Math.min(p.H*0.18, 12)) : p.da;
-  r.xAcc=[]; for(let i=0;i<n;i++) r.xAcc.push(n===1? p.W/2 : p.W*(0.2+0.6*i/(n-1)));
+  r.sys=p.sa;
+  if(r.sys==="plaque"){
+    const C=ACC;
+    // un seul plat d'acier, à l'horizontale, au milieu de la largeur ; un seul creux, moulé par une seule contre-forme
+    r.creuxX=p.pl+2*C.jeu; r.creuxY=p.ph+2*C.jeu;                 // fond du creux (la dépouille l'élargit vers le haut)
+    r.rCreux= p.pr>0 ? p.pr+C.jeu : C.jeu*2.4;                     // angles vifs : le plat passe quand même
+    r.P = p.pe + p.ah - p.as;                                      // profondeur jusqu'à l'appui du plat
+    r.Pt = r.P + C.cuv;                                            // avec la cuvette à colle
+    r.reste = p.T*10 - r.Pt;                                       // plâtre restant sous le creux (mm)
+    r.glisse = GLISSE*p.af;                                        // kg retenus par aimant, en glissement
+    r.nBesoin = Math.ceil(SECU*r.poids/r.glisse);
+    r.nMax = Math.max(1,Math.floor((r.creuxX-5)/(p.ad+5)));         // aimants qui tiennent côte à côte dans le creux
+    let n = p.na==="auto" ? Math.max(2,r.nBesoin) : parseInt(p.na);
+    r.nReduit = n>r.nMax; n=Math.min(n,r.nMax);
+    r.nAcc=n;
+    // écart des aimants : on cherche la même marge de pose en largeur et en hauteur
+    r.tolV = (r.creuxY-p.ad)/2;
+    const span = n>1 ? Math.max((n-1)*(p.ad+5), r.creuxX-p.ad-2*Math.max(0,r.tolV)) : 0;
+    r.ecart = n>1 ? span/(n-1) : 0;
+    r.tolH = (r.creuxX-p.ad-span)/2;
+    r.tol = Math.min(r.tolV,r.tolH);
+    const cyMin=(r.creuxY/2+r.P*Math.tan(C.depouille*Math.PI/180)+C.rebord+3)/10;
+    r.dMin = Math.max(D_MIN, Math.ceil(cyMin*2)/2);
+    r.dAcc = isNaN(p.da) ? Math.min(p.H/2, r.dMin) : p.da;
+    r.xAcc = n>0 ? [p.W/2] : [];
+    r.tenue = n*r.glisse;
+    // barre d'appui : elle doit dépasser les deux potences ; pour tout le kit, on la prend assez longue pour le format maximal
+    const s=p.e+p.jeu, debord=2*(s+C.wo)+40;
+    r.barreMin=(p.W*10+debord)/10; r.barreKit=Math.ceil((r.maxFormat*10+debord)/50)*5;
+    r.barreKg=p.ba*p.ba*r.barreKit*10*7.85e-6;
+    if(n>0){ r.sup=potenceGeo(p); r.cf=contreFormeGeo(p,r);
+      r.cfImprimable = r.cf.long<=250;                               // s'imprime debout : sa longueur devient la hauteur
+      r.cfOK = r.cfImprimable && r.dAcc>=r.dMin-1e-9 && r.creuxX<=p.W*10-30; }
+  } else {
+    let n = p.na==="auto" ? (p.W<20 ? 1 : (p.W<=60 ? 2 : 3)) : parseInt(p.na);
+    if(p.na==="auto" && r.poids>25) n=Math.max(n,3);
+    r.nAcc=n;
+    r.dAcc = isNaN(p.da) ? Math.max(3, Math.min(p.H*0.18, 12)) : p.da;
+    r.xAcc=[]; for(let i=0;i<n;i++) r.xAcc.push(n===1? p.W/2 : p.W*(0.2+0.6*i/(n-1)));
+  }
   r.cadreX=p.W*10+2*Math.max(8,(p.T*10+5)*Math.tan(p.dep*Math.PI/180)+3+4);
   r.cadreY=p.H*10+2*Math.max(8,(p.T*10+5)*Math.tan(p.dep*Math.PI/180)+3+4);
   r.cadreOK = (r.cadreX<=p.bx-4 && r.cadreY<=p.by-4) || (r.cadreY<=p.bx-4 && r.cadreX<=p.by-4);
@@ -455,14 +603,27 @@ function calc(p){
 /* ============ AFFICHAGE ============ */
 function update(){
   const p=params(), r=calc(p);
+  document.querySelectorAll(".si-plaque").forEach(f=>f.classList.toggle("cache",p.sa!=="plaque"));
   // alertes
   const al=[];
   if([p.W,p.H,p.T,p.e,p.Hr].some(v=>!(v>0))) al.push(["Une des dimensions est vide ou nulle.",0]);
   if(r.rMin>p.Lk) al.push([`Les règles du kit (${fmt(p.Lk,0)} cm) sont trop courtes pour ce format : il faut au moins ${fmt(r.rMin)} cm. Avec ce kit, le format maximal est de ${fmt(r.maxFormat)} cm de côté.`,0]);
   if(p.Hr*10<CAV.D+5) al.push([`Règles trop basses : les parois extérieures des cavaliers descendent de ${CAV.D} mm et toucheraient la table. Il faut des règles d'au moins ${fmt((CAV.D+5)/10)} cm de haut.`,0]);
   if(p.T>r.Tmax) al.push([`Plaque trop épaisse pour des règles de ${fmt(p.Hr)} cm : les parois intérieures des cavaliers descendent de ${fmt(CAV.Dint,0)} mm dans le moule, la plaque doit faire au plus <b>${fmt(r.Tmax)} cm</b>. Réduisez l'épaisseur ou prenez des règles plus hautes.`,0]);
-  if(r.nAcc>0 && p.T<2) al.push(["Plaque de moins de 2 cm : l'insert d'accroche (9 mm de profondeur) risque de marquer la face image. Préférez une plaque plus épaisse ou une accroche collée.",0]);
-  if(r.poids>15) al.push([`Plaque lourde (≈ ${fmt(r.poids)} kg) : armez le plâtre (filasse ou toile de jute dans la masse) et testez la tenue des inserts avant d'accrocher au mur. Au-delà de 20 kg, prévoyez plutôt un tasseau ou un rail d'accrochage.`,0]);
+  if(r.sys==="insert" && r.nAcc>0 && p.T<2) al.push(["Plaque de moins de 2 cm : l'insert d'accroche (9 mm de profondeur) risque de marquer la face image. Préférez une plaque plus épaisse ou une accroche collée.",0]);
+  if(r.sys==="plaque" && r.nAcc>0){
+    if([p.pl,p.ph,p.pe,p.ad,p.ah,p.af,p.ba].some(v=>!(v>0))) al.push(["Une des dimensions du plat d'acier, de l'aimant ou de la barre d'appui est vide ou nulle.",0]);
+    if(r.reste<12) al.push([`Creux trop profond pour cette épaisseur : il ne reste que <b>${fmt(r.reste)} mm</b> de plâtre sous le creux (${fmt(r.Pt)} mm de profondeur). Il en faut au moins 12 : plaque plus épaisse, aimant moins haut ou plat d'acier plus fin.`,0]);
+    if(r.tolV<2) al.push([`L'aimant (Ø ${fmt(p.ad)} mm) ${r.tolV<0?"n'entre pas dans":"entre tout juste dans"} le creux de ${fmt(r.creuxY)} mm de large. Prenez un plat d'acier plus large : il doit dépasser l'aimant d'au moins 5 mm de chaque côté, pour laisser une marge de pose au mur.`,0]);
+    if(r.tenue<SECU*r.poids) al.push([`Tenue estimée insuffisante : ${r.nAcc} aimant${r.nAcc>1?"s":""} retiennent environ ${fmt(r.tenue)} kg en glissement, pour une plaque de ${fmt(r.poids)} kg (il faudrait le double, soit ${r.nBesoin} aimants de cette force). Prenez des aimants plus forts${r.nAcc>=r.nMax?" ou un plat d'acier plus long":""}.`,0]);
+    if(r.nReduit) al.push([`Le plat d'acier de ${fmt(p.pl)} mm ne loge que ${r.nMax} aimant${r.nMax>1?"s":""} de Ø ${fmt(p.ad)} mm côte à côte : allongez-le pour en mettre plus.`,0]);
+    if(r.creuxX>p.W*10-30) al.push([`Plat d'acier trop long pour ce format : le creux de ${fmt(r.creuxX)} mm doit laisser au moins 15 mm de plâtre de chaque côté (largeur ${fmt(p.W*10,0)} mm).`,0]);
+    if(r.sup && r.sup.Di<6) al.push([`La patte intérieure des potences ne descend que de ${fmt(r.sup.Di)} mm le long de la règle (il faut rester 3 mm au-dessus du plâtre) : elles tiendront moins bien d'équerre. Des règles plus hautes ou une plaque moins épaisse règlent ce point.`,0]);
+    if(r.dAcc<r.dMin-1e-9) al.push([`Accroche trop près du bord du haut : les potences buteraient contre les cavaliers ou la contre-forme contre la règle. Il faut au moins <b>${fmt(r.dMin)} cm</b> entre le bord du haut et l'axe de la barre.`,0]);
+    if(r.dAcc>p.H-r.dMin) al.push([`Accroche trop près du bord du bas : il faut au moins ${fmt(r.dMin)} cm entre l'axe de la barre et le bord du bas.`,0]);
+    if(r.cf && !r.cfImprimable) al.push([`La contre-forme (${fmt(r.cf.long,0)} mm de long) ne tient pas debout dans l'imprimante : raccourcissez le plat d'acier.`,0]);
+  }
+  if(r.poids>15) al.push([`Plaque lourde (≈ ${fmt(r.poids)} kg) : armez le plâtre (filasse ou toile de jute dans la masse) et testez la tenue des accroches avant d'accrocher au mur. Au-delà de 20 kg, prévoyez plutôt un tasseau ou un rail d'accrochage.`,0]);
   if(Math.max(p.W,p.H)>50 && p.T<3.5) al.push(["Grand format peu épais : risque de casse au démoulage. 3,5 à 4 cm d'épaisseur et une armature sont conseillés.",0]);
   if(r.cadreOK) al.push(["Ce format tient sur le plateau de l'imprimante : vous pouvez aussi imprimer un cadre d'une seule pièce (voir les fichiers 3D).",1]);
   if(!al.some(a=>a[1]===0)) al.unshift(["Aucun problème détecté pour ce format.",1]);
@@ -482,16 +643,37 @@ function update(){
     ["Cavaliers",`4, posés sur les angles, dos en haut : chaque règle traverse un cavalier et vient buter contre la suivante`],
     ["Serre-joints",`4, couchés : le bec (${fmt(p.bu)} × ${fmt(p.bv)} mm) dans le trou du cavalier et de la règle, la mâchoire contre la paroi extérieure du cavalier. En serrant, l'angle est bloqué et fermé.`],
     ["Plateau",`surface plane d'au moins <b>${fmt(Math.ceil(r.plateauX))} × ${fmt(Math.ceil(r.plateauY))} cm</b> (table ou panneau mélaminé)`],
-    ["Hauteur de coulée",`le plâtre arrive à <b>${fmt(p.Hr-p.T)} cm sous le haut des règles</b> (pointe de la pige) · épaisseur max. avec ce kit : ${fmt(r.Tmax)} cm`],
+    ["Hauteur de coulée",`le plâtre arrive à <b>${fmt(p.Hr-p.T)} cm sous le haut des règles</b> (${r.sys==="plaque"&&r.nAcc?"il effleure le dessous de la bordure des contre-formes et la pointe de la pige":"pointe de la pige"}) · épaisseur max. avec ce kit : ${fmt(r.Tmax)} cm`],
     ["§","3 · plâtre"],
     ["Volume de la plaque",`${fmt(r.vol/1000,2)} litre(s)`],
     ["Plâtre en poudre",`<b>${fmt(r.platre/1000,2)} kg</b> (marge de ${fmt(p.pm,0)} % incluse)`],
     ["Eau",`<b>${fmt(r.eau/1000,2)} kg ≈ ${fmt(r.eau/1000,2)} L</b>`],
     ["Poids de la plaque",`≈ ${fmt(r.poids,1)} kg`],
     ["§","4 · accroche"],
-    ["Inserts",r.nAcc? `<b>${r.nAcc}</b>, à enfoncer dans le dos quand le plâtre devient crémeux` : "aucun"],
   ];
-  if(r.nAcc){
+  if(r.sys==="plaque"){
+    if(!r.nAcc) rows.push(["Accroche","aucune"]);
+    else {
+      const bout=(p.W*10-r.cf.long)/20;
+      rows.push(
+        ["Principe",`un seul plat d'acier, collé au fond d'un creux moulé dans le dos ; au mur, des aimants vissés entrent dans le creux et tiennent le plat. Le dos du plâtre est plaqué contre le mur.`],
+        ["Plat d'acier",`<b>1 × ${fmt(p.pl)} × ${fmt(p.ph)} × ${fmt(p.pe)} mm</b>, à l'horizontale, acier doux (aimantable : pas d'inox ni d'aluminium), zingué ou galvanisé de préférence, ${p.pr>0?`angles arrondis R ${fmt(p.pr)} mm`:"angles vifs"}`],
+        ["Aimants",`<b>${r.nAcc}</b> aimant${r.nAcc>1?"s":""} à visser Ø ${fmt(p.ad)} mm, ${fmt(p.ah)} mm hors du mur une fois vissé${r.nAcc>1?"s":""}`],
+        ["Creux moulé",`fond de <b>${fmt(r.creuxX)} × ${fmt(r.creuxY)} mm</b> (dépouille de ${ACC.depouille}°), appui du plat à <b>${fmt(r.P)} mm</b> de profondeur sur un pourtour de ${ACC.appui} mm, cuvette à colle de ${fmt(ACC.cuv)} mm au centre · il reste ${fmt(r.reste)} mm de plâtre dessous`],
+        ["Barre d'appui",`acier plein carré de <b>${fmt(p.ba)} mm</b>, bien droit : au moins ${fmt(r.barreMin)} cm pour ce format, <b>${fmt(r.barreKit,0)} cm</b> pour tous les formats du kit (≈ ${fmt(r.barreKg,1)} kg)`],
+        ["Potences",`2, identiques (la seconde tournée d'un demi-tour). La barre passe dans leur fourreau fermé, qui l'enveloppe sur ses quatre faces : posée sur le fond, elle est serrée par une <b>vis papillon M5 × 20</b> (écrou M5 glissé dans la fente du dessus). Barre, potences et contre-forme forment un seul pont, qui se pose d'un bloc sur le moule : une potence à cheval sur la règle de gauche, l'autre sur celle de droite.`],
+        ["Réglage du pont",`vis desserrées, poser le pont sur les règles, faire coulisser les potences sur la barre jusqu'à ce qu'elles chevauchent les règles, puis serrer. Faire glisser le pont le long des règles : axe de la barre à <b>${fmt(r.dAcc)} cm</b> du bord du haut, soit <b>${fmt(r.dAcc-p.ba/20)} cm</b> entre la règle HAUT et le bord le plus proche de la barre, mesurés à chaque bout`],
+        ["Contre-forme",`1, enfilée sur la barre et centrée : <b>${fmt(bout)} cm</b> entre chaque bout et la règle de gauche ou de droite. Serrer sa <b>vis papillon M5 × 20</b> (écrou M5 glissé dans la fente du dessus) : la contre-forme se plaque sous la barre et ne peut plus flotter. Démoulant sur le relief.`],
+        ["Retrait","quand le plâtre a pris (il chauffe puis refroidit) : soulever le pont d'un bloc (barre, potences et contre-forme), bien droit, avant de démonter les règles. On peut le laisser réglé pour la plaque suivante du même format."],
+        ["Collage",`une fois le plâtre <b>sec</b> (plusieurs jours) : dépoussiérer, remplir la cuvette de colle (époxy bicomposant ou mastic-colle MS polymère), presser le plat à fond sur l'appui, essuyer. Contrôle : un aimant posé sur le plat doit dépasser du dos de ${fmt(p.as)} mm (une règle posée en travers bascule à peine).`],
+        ["§","5 · au mur"],
+        ["Aimants au mur",`vissés à <b>${fmt(r.dAcc)} cm</b> sous le bord du haut de l'œuvre, centrés sur sa largeur${r.nAcc>1?`, alignés à l'horizontale, entraxe <b>${fmt(r.ecart/10)} cm</b>`:""} · marge de pose : ± ${fmt(Math.max(0,r.tolH))} mm en largeur, ± ${fmt(Math.max(0,r.tolV))} mm en hauteur`],
+        ["Tenue estimée",`environ <b>${fmt(r.tenue)} kg</b> en glissement pour une plaque de ${fmt(r.poids)} kg (${Math.round(GLISSE*100)} % de la force annoncée par aimant, ${r.tenue>=SECU*r.poids?"marge de sécurité ×2 respectée":"marge de sécurité ×2 non atteinte"}). Estimation prudente, à vérifier par un essai avant d'accrocher une œuvre.`]
+      );
+    }
+  } else if(!r.nAcc) rows.push(["Inserts","aucun"]);
+  else {
+    rows.push(["Inserts",`<b>${r.nAcc}</b>, à enfoncer dans le dos quand le plâtre devient crémeux`]);
     rows.push(["Position",`à <b>${fmt(r.dAcc)} cm</b> de la règle marquée HAUT ; centres à ${r.xAcc.map(x=>fmt(x)+" cm").join(", ")} de la règle gauche (vue de dessus)`]);
     rows.push(["Sens","la fente étroite (petite encoche) tournée vers la règle HAUT"]);
     rows.push(["Vis au mur","tête ronde ou fraisée Ø ≤ 10 mm, tige Ø ≤ 5 mm (ex. vis 4 × 40), qui dépasse du mur de 5 mm"]);
@@ -504,7 +686,10 @@ function update(){
     ["cavalier","Cavalier d'angle · <b>×4</b>",`Forme adoucie. Tient deux règles à l'équerre et reçoit le bec du serre-joint. Imprimer tel quel (dos sur le plateau, rainures vers le haut), sans support. Rainures de ${fmt(p.e+p.jeu)} mm pour règles de ${fmt(p.e)} mm, trou de ${fmt(r.trouV)} × ${fmt(r.trouU)} mm. Le fichier fait environ 17 Mo, le calcul prend quelques secondes.`,true],
     ["cavalier2","Cavalier d'angle · <b>2 jeux d'essai</b> (serré et large)",`Deux fichiers pour être sûr que ça s'ajuste : <b>serré</b> = jeu des rainures ${fmt(Math.max(0,p.jeu-0.1),1)} mm et jeu du trou ${fmt(Math.max(0,p.jt-0.1),1)} mm, <b>large</b> = ${fmt(p.jeu+0.1,1)} mm et ${fmt(p.jt+0.1,1)} mm. Imprimez un cavalier de chaque, gardez celui qui glisse sur la règle sans forcer et sans jeu visible, puis reportez ses jeux dans les champs du formulaire. Le navigateur peut demander d'autoriser deux téléchargements.`,true],
     ["pige","Pige de niveau · <b>×1 ou 2</b>",`À cheval sur une règle, sa pointe descend à ${fmt(p.Hr-p.T)} cm : coulez jusqu'à ce que le plâtre l'effleure. Imprimer à plat.`,true],
-    ["insert",`Insert d'accroche · <b>×${r.nAcc||0}</b>`,"Trou de serrure noyé dans le dos de la plaque. PETG de préférence, 100 % de remplissage. Imprimer tel quel.",r.nAcc>0],
+    ...(r.sys==="plaque" ? [
+      ["potence","Potence d'appui · <b>×2</b>",`À cheval sur les règles de gauche et de droite, elle serre la barre d'acier dans un fourreau fermé. Rainure de ${fmt(p.e+p.jeu)} mm, passage pour barre de ${fmt(p.ba)} mm ; pour des règles de ${fmt(p.Hr)} cm et une plaque de ${fmt(p.T)} cm. Imprimer telle quelle, couchée sur le flanc, sans support : le dessus du trou carré se fait en pont, que le PETG franchit sans peine.`, r.nAcc>0],
+      ["contreforme","Contre-forme coulissante · <b>×1</b>", r.cf? `Fourreau pour barre de ${fmt(p.ba)} mm ; moule un creux de ${fmt(r.creuxX)} × ${fmt(r.creuxY)} mm, appui à ${fmt(r.P)} mm, pour une plaque de ${fmt(p.T)} cm et des règles de ${fmt(p.Hr)} cm : à réimprimer si l'un de ces chiffres, le plat d'acier ou l'aimant change. ${fmt(r.cf.long,0)} × ${fmt(r.cf.large,0)} × ${fmt(r.cf.haut,0)} mm. S’imprime debout, un bout sur le plateau, sans support, PETG ; une bordure d’adhérence (brim) est conseillée. Le calcul prend quelques secondes.` : "Aucune accroche demandée.", r.nAcc>0 && r.cfOK],
+    ] : [["insert",`Insert d'accroche · <b>×${r.nAcc||0}</b>`,"Trou de serrure noyé dans le dos de la plaque. PETG de préférence, 100 % de remplissage. Imprimer tel quel.",r.nAcc>0]]),
     ["cadre","Cadre d'une pièce (petits formats)",r.cadreOK?`Remplace règles, cavaliers et serre-joints pour ce format : ${fmt(r.cadreX,0)} × ${fmt(r.cadreY,0)} mm, dépouille ${fmt(p.dep)}°.`:`Ne tient pas sur le plateau (${fmt(r.cadreX,0)} × ${fmt(r.cadreY,0)} mm nécessaires) : utilisez les règles.`,r.cadreOK],
   ];
   const box=document.getElementById("dl");
@@ -522,6 +707,9 @@ function exporter(k){
   }
   if(k==="pige") telecharger(pige(p),`pige-niveau_regles-${p.Hr}cm_plaque-${p.T}cm.stl`);
   if(k==="insert") telecharger(insert().tris,`insert-accroche-trou-de-serrure.stl`);
+  if(k==="potence") telecharger(potence(p),`potence-appui_regle-${String(p.e).replace(".",",")}mm_regles-${String(p.Hr).replace(".",",")}cm_plaque-${String(p.T).replace(".",",")}cm_x2.stl`);
+  if(k==="contreforme"){ const r=calc(p), c=v=>String(v).replace(".",",");
+    telecharger(contreForme(p,r),`contreforme_barre-${c(p.ba)}_acier-${c(p.pl)}x${c(p.ph)}x${c(p.pe)}_aimant-${c(p.ah)}_plaque-${c(p.T)}cm_regles-${c(p.Hr)}cm.stl`); }
   if(k==="cadre") telecharger(cadre(p),`cadre-${p.W}x${p.H}x${p.T}cm_depouille-${p.dep}deg.stl`);
 }
 
@@ -529,6 +717,18 @@ function exporter(k){
    Chaque image est recalculée à partir des données du formulaire (rendu 3D maison : quelques millisecondes). */
 const A={t:0,playing:false,last:0,steps:[],p:null,r:null};
 function etapes(p,r){
+  if(r.sys==="plaque" && r.nAcc>0){
+    return [
+    [1.6,`La feuille imprimée est posée sur la table, <b>encre vers le haut</b>. L'image est imprimée en miroir.`],
+    [2.0,`Les 4 règles alu glissent en moulinet jusqu'aux cotes intérieures : <b>${fmt(p.W)} × ${fmt(p.H)} cm</b>.`],
+    [1.6,`Les 4 cavaliers se posent sur les angles, dos en haut. Vérifier l'équerre : diagonales = <b>${fmt(r.diag)} cm</b>.`],
+    [2.2,`On serre les 4 serre-joints couchés. Le pont se pose d'un bloc : la barre d'acier, serrée dans le fourreau des 2 potences, la contre-forme centrée entre elles. Les potences chevauchent les règles de gauche et de droite, l'axe de la barre à <b>${fmt(r.dAcc)} cm</b> du bord du haut. Démoulant sur le relief, boudin de pâte à modeler au pied des règles.`],
+    [2.6,`Coulée : <b>${fmt(r.platre/1000,2)} kg de plâtre</b> dans <b>${fmt(r.eau/1000,2)} L d'eau</b>, jusqu'à ce que le plâtre effleure le dessous de la bordure (<b>${fmt(p.T)} cm</b>). On tapote la table pour chasser les bulles.`],
+    [1.8,`Après la prise : on soulève le pont d'un bloc, bien droit. Le creux est moulé dans le dos : ${fmt(r.creuxX)} × ${fmt(r.creuxY)} mm, appui à ${fmt(r.P)} mm.`],
+    [1.8,`On desserre les serre-joints, on retire les cavaliers et on écarte les règles.`],
+    [2.2,`On retourne la plaque et on décolle la feuille : l'image est <b>à l'endroit</b>. Une fois le plâtre sec, on colle le plat d'acier au fond du creux.`],
+    ];
+  }
   const s=[
     [1.6,`La feuille imprimée est posée sur la table, <b>encre vers le haut</b>. L'image est imprimée en miroir.`],
     [2.0,`Les 4 règles alu glissent en moulinet jusqu'aux cotes intérieures : <b>${fmt(p.W)} × ${fmt(p.H)} cm</b>.`],
@@ -553,9 +753,10 @@ function animFrame(){
   const ph=(n)=> i<n?0 : i>n?1 : k;          // 0 avant l'étape n, monte pendant, 1 après
   const rivesIn=ph(1), cav=ph(2)*(1-ph(6)), joint=ph(3)*(1-ph(6)), serre=ph(3)*(1-ph(6)), platre=ph(4), ins=ph(5), ouvre=ph(6), flip=ph(7);
   const pige= i===4 ? Math.min(1,k0*4)*(k0>0.85?(1-k0)/0.15:1) : 0;
+  const pot= r.sys==="plaque" ? (i<3?0 : i===3? ease(Math.max(0,k0-0.5)*2) : i===5? 1-k : i>5?0:1) : 0;
   const W=p.W, H=p.H, loin=Math.max(W,H)*0.6+10;
   const decal=(1-rivesIn)*loin + ouvre*(OV+3);
-  rendu3d(p,r,{rivesIn,cav,joint,serre,platre,ins,ouvre,flip,pige,decal,i,k0});
+  rendu3d(p,r,{rivesIn,cav,joint,serre,platre,ins:r.sys==="plaque"?0:ins,pot,ouvre,flip,pige,decal,i,k0});
 
   document.getElementById("aNum").textContent=`${i+1}/${A.steps.length}`;
   document.getElementById("aTxt").innerHTML=A.steps[i][1];
@@ -563,11 +764,11 @@ function animFrame(){
 }
 /* ============ VUE 3D ============
    Petit moteur de rendu maison (tampon de profondeur sur un canvas), sans bibliothèque : fonctionne hors ligne. */
-const V3={yaw:-2.2,pitch:0.62,zoom:1,drag:null,cav:null,cavKey:"",sj:null};
+const V3={yaw:-2.2,pitch:0.62,zoom:1,drag:null,cav:null,cavKey:"",sj:null,place:new Map()};
 const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
 // DA de Laure : l'interface reste en noir, blancs et gris ; seule l'image imprimée a de la couleur
 const COL={table:hex("#e2e0db"),feuille:hex("#ffffff"),rive:hex("#c9c9c6"),cav:hex("#2f2f2f"),platre:hex("#fbfaf7"),
-  joint:hex("#9e9e98"),pige:hex("#111111"),ins:hex("#2f2f2f"),serre:hex("#7d7d7d")};
+  joint:hex("#9e9e98"),pige:hex("#111111"),ins:hex("#2f2f2f"),serre:hex("#7d7d7d"),barre:hex("#6b6b69")};
 const G=[hex("#9fb8a5"),hex("#e8ebe6"),hex("#9a9a96")];
 function imgCol(u,v){ // dégradé de l'image (u gauche→droite, v haut→bas, vue à l'endroit)
   const t=Math.max(0,Math.min(1,(u+v)/2));
@@ -583,7 +784,11 @@ function rendu3d(p,r,st){
   const e=p.e/10,W=p.W,H=p.H,Hr=p.Hr,T=p.T,m=p.m/10,L=p.Lk, d=st.decal;
   const obj=[]; // {t:triangles, c:couleur | cv:couleurs par sommet}
   const B=(x0,x1,y0,y1,z0,z1)=>voxelMesh([box(x0,x1,y0,y1,z0,z1)]);
-  const ajout=(t,c,fc,xf)=>{ const cvv=fc? t.map(tr=>{const n=cross(sub3(tr[1],tr[0]),sub3(tr[2],tr[0]));return tr.map(q=>fc(q,n));}) : null; if(xf) t=transform(t,xf); obj.push({t,c,cv:cvv}); };
+  // cle : les pièces lourdes (cavaliers, serre-joints, potences) gardent leur maillage déjà placé d'une image à l'autre
+  const ajout=(t,c,fc,xf,cle)=>{ const cvv=fc? t.map(tr=>{const n=cross(sub3(tr[1],tr[0]),sub3(tr[2],tr[0]));return tr.map(q=>fc(q,n));}) : null;
+    if(xf){ if(cle && V3.place.has(cle)) t=V3.place.get(cle);
+      else { t=transform(t,xf); if(cle){ if(V3.place.size>48) V3.place.clear(); V3.place.set(cle,t); } } }
+    obj.push({t,c,cv:cvv}); };
   const marge=e+OV+6;
   ajout(B(-marge,W+marge,-marge,H+marge,-2,0),COL.table);
   // feuille + image imprimée en miroir
@@ -600,18 +805,33 @@ function rendu3d(p,r,st){
     ajout(B(-e-j,-e,-e,H+e,0.08,j),COL.joint); ajout(B(W+e,W+e+j,-e,H+e,0.08,j),COL.joint); }
   // cavaliers (vraie géométrie, posés à cheval sur les règles, dos en haut) et serre-joints couchés
   const key=[p.e,p.jeu,p.bv,p.bu,p.jt].join("|");
-  if(V3.cavKey!==key){ V3.cav=cavalier(p,false).map(t=>t.map(q=>q.map(v=>v/10))); V3.sj=serreJoint(p).map(t=>t.map(q=>q.map(v=>v/10))); V3.cavKey=key; }
+  if(V3.cavKey!==key){ V3.cav=cavalier(p,false,1.3).map(t=>t.map(q=>q.map(v=>v/10))); V3.sj=serreJoint(p).map(t=>t.map(q=>q.map(v=>v/10))); V3.cavKey=key; }
   const coins=[[W,0,0],[W,H,1],[0,H,2],[0,0,3]];
   const angle=(ox,oy,q,z0)=>v=>{ let [x,y]=[v[0],v[1]]; for(let n=0;n<q;n++)[x,y]=[-y,x]; return [ox+x,oy+y,z0+v[2]]; };
   if(st.cav>0.02){ const z0=Hr-CAV.D/10+(1-st.cav)*8;
-    for(const [ox,oy,q] of coins) ajout(V3.cav,COL.cav,null,angle(ox,oy,q,z0)); }
+    for(const [ox,oy,q] of coins) ajout(V3.cav,COL.cav,null,angle(ox,oy,q,z0),`cav|${key}|${ox}|${oy}|${q}|${z0}`); }
   if(st.serre>0.02){ const z0=Hr-CAV.D/10+(1-st.serre)*10;
-    for(const [ox,oy,q] of coins) ajout(V3.sj,COL.serre,null,angle(ox,oy,q,z0)); }
+    for(const [ox,oy,q] of coins) ajout(V3.sj,COL.serre,null,angle(ox,oy,q,z0),`sj|${key}|${ox}|${oy}|${q}|${z0}`); }
+  // barre d'appui sur 2 potences (règles de gauche et de droite) et contre-forme centrée sur la barre
+  if(st.pot>0.02 && r.cf){
+    const kp=JSON.stringify([p.e,p.jeu,p.Hr,p.T,p.ba]), kc=JSON.stringify([p.ba,p.Hr,p.T,p.pl,p.ph,p.pe,p.pr,p.ah,p.as]);
+    if(V3.potKey!==kp){ V3.pot=potence(p,false).map(t=>t.map(q=>q.map(v=>v/10))); V3.potKey=kp; }
+    if(V3.cfKey!==kc){ V3.cf=contreForme(p,r,false).map(t=>t.map(q=>q.map(v=>v/10))); V3.cfKey=kc; }
+    const up=(1-st.pot)*8, y=H-r.dAcc, a=p.ba/10, zb=(p.Hr*10+ACC.tp)/10;
+    // potence de gauche : u → x ; celle de droite : demi-tour autour de la verticale
+    ajout(V3.pot,COL.cav,null,v=>[v[0],y+v[1],v[2]+up],`potG|${kp}|${y}|${up}`);
+    ajout(V3.pot,COL.cav,null,v=>[W-v[0],y-v[1],v[2]+up],`potD|${kp}|${W}|${y}|${up}`);
+    const sg=(p.e+p.jeu)/10+ACC.wo/10+1;
+    ajout(B(-sg,W+sg,y-a/2,y+a/2,zb+up,zb+a+up),COL.barre);
+    ajout(V3.cf,COL.cav,null,v=>[W/2+v[0],y+v[1],v[2]+up],`cf|${kc}|${W}|${y}|${up}`);
+  }
   // plâtre (+ inserts) avec retournement autour d'un axe parallèle à Y
   if(st.platre>0.005){
     const zt=0.09+Math.max(0.05,T*st.platre), th=Math.PI*st.flip, lev=Math.sin(Math.PI*st.flip)*(W/2+T+2), zc=0.09+T/2; // se soulève, tourne, se repose image dessus
     const xf=v=>{ const dx=v[0]-W/2, dz=v[2]-zc; return [W/2+dx*Math.cos(th)-dz*Math.sin(th), v[1], zc+lev+dx*Math.sin(th)+dz*Math.cos(th)]; };
-    ajout(B(0,W,0,H,0.09,zt),null,(q,n)=> n[2]<0 ? imgCol(1-q[0]/W,1-q[1]/H) : COL.platre, xf);
+    const creux = (r.sys==="plaque" && st.platre>0.999 && st.i>=5) ? r.xAcc.map(x=>{ const hx=r.creuxX/20, hy=r.creuxY/20, y=H-r.dAcc;
+      return box(x-hx,x+hx,y-hy,y+hy,zt-r.P/10,zt+1,true); }) : [];
+    ajout(voxelMesh([box(0,W,0,H,0.09,zt),...creux]),null,(q,n)=> n[2]<0 ? imgCol(1-q[0]/W,1-q[1]/H) : COL.platre, xf);
     if(st.ins>0.02) for(const x of r.xAcc){ const up=(1-st.ins)*5, y=H-r.dAcc;
       ajout(B(x-1.1,x+1.1,y-1.9,y+1.9,zt-0.86+up,zt+0.06+up),COL.ins,null,xf); }
   }
@@ -634,55 +854,67 @@ function rendu3d(p,r,st){
   new Uint32Array(px.buffer).fill(0xFFF6F7F7); // fond #f7f7f6 (ordre ABGR)
   const NEAR=1;
   const idb=new Int32Array(Wp*Hp); // identifiant de face, pour tracer les arêtes
-  for(let oi=0;oi<obj.length;oi++){ const o=obj[oi];
-    for(let ti=0;ti<o.t.length;ti++){
-      const [a,b,c]=o.t[ti];
-      const n=nrm(cross(sub3(b,a),sub3(c,a)));
-      if(dot(n,sub3(eye,a))<=0) continue; // face arrière
-      const sh=0.5+0.42*Math.max(0,dot(n,lum))+0.08*Math.max(0,-dot(n,f));
-      const fid=(oi+1)*1000+Math.round((n[0]+1)*4)*100+Math.round((n[1]+1)*4)*10+Math.round((n[2]+1)*4);
-      const C=o.cv? o.cv[ti] : [o.c,o.c,o.c];
-      // sommets en repère caméra : [x, y, profondeur, r, g, b]
-      let poly=[a,b,c].map((v,j)=>{const q=sub3(v,eye);return [dot(q,rr),dot(q,u),dot(q,f),C[j][0]*sh,C[j][1]*sh,C[j][2]*sh];});
-      // découpe par le plan proche (au lieu de jeter tout le triangle)
-      if(poly.some(v=>v[2]<NEAR)){
-        const out=[];
-        for(let j=0;j<poly.length;j++){ const A1=poly[j], B1=poly[(j+1)%poly.length];
-          const ia=A1[2]>=NEAR, ib=B1[2]>=NEAR;
-          if(ia) out.push(A1);
-          if(ia!==ib){ const t=(NEAR-A1[2])/(B1[2]-A1[2]); out.push(A1.map((x,k)=>x+(B1[k]-x)*t)); }
-        }
-        if(out.length<3) continue; poly=out;
+  // boucle sans allocation : tout en scalaires et dans deux tampons réutilisés (les pièces imprimées font des dizaines de milliers de triangles)
+  const rx=rr[0],ry=rr[1],rz=rr[2], ux=u[0],uy=u[1],uz=u[2], fx=f[0],fy=f[1],fz=f[2], ex=eye[0],ey=eye[1],ez=eye[2], lx=lum[0],ly=lum[1],lz=lum[2];
+  const Q=new Float64Array(18), S=new Float64Array(18), LB=new Float64Array(3); // 3 sommets × [x, y, profondeur, r, g, b]
+  for(let oi=0;oi<obj.length;oi++){ const o=obj[oi], tt=o.t, oc=o.c, ocv=o.cv;
+    for(let ti=0;ti<tt.length;ti++){
+      const T=tt[ti], a=T[0], b=T[1], c=T[2], ax=a[0], ay=a[1], az=a[2];
+      const e1x=b[0]-ax, e1y=b[1]-ay, e1z=b[2]-az, e2x=c[0]-ax, e2y=c[1]-ay, e2z=c[2]-az;
+      let nx=e1y*e2z-e1z*e2y, ny=e1z*e2x-e1x*e2z, nz=e1x*e2y-e1y*e2x;
+      if(nx*(ex-ax)+ny*(ey-ay)+nz*(ez-az)<=0) continue; // face arrière
+      const nl=Math.sqrt(nx*nx+ny*ny+nz*nz)||1; nx/=nl; ny/=nl; nz/=nl;
+      const ln=nx*lx+ny*ly+nz*lz, vf=-(nx*fx+ny*fy+nz*fz);
+      const sh=0.5+0.42*(ln>0?ln:0)+0.08*(vf>0?vf:0);
+      const fid=(oi+1)*1000+Math.round((nx+1)*4)*100+Math.round((ny+1)*4)*10+Math.round((nz+1)*4);
+      const C=ocv? ocv[ti] : null;
+      let clip=false;
+      for(let j=0;j<3;j++){ const v=T[j], qx=v[0]-ex, qy=v[1]-ey, qz=v[2]-ez, k=j*6, col=C?C[j]:oc;
+        Q[k]=qx*rx+qy*ry+qz*rz; Q[k+1]=qx*ux+qy*uy+qz*uz; Q[k+2]=qx*fx+qy*fy+qz*fz;
+        Q[k+3]=col[0]*sh; Q[k+4]=col[1]*sh; Q[k+5]=col[2]*sh;
+        if(Q[k+2]<NEAR) clip=true; }
+      if(!clip){
+        // projection ; on interpole 1/z et couleur/z (perspective correcte)
+        for(let k=0;k<18;k+=6){ const iz=1/Q[k+2]; S[k]=Wp/2+Q[k]*iz*foc; S[k+1]=Hp/2-Q[k+1]*iz*foc; S[k+2]=iz; S[k+3]=Q[k+3]*iz; S[k+4]=Q[k+4]*iz; S[k+5]=Q[k+5]*iz; }
+        tri(fid); continue;
       }
-      // projection ; on interpole 1/z et couleur/z (perspective correcte)
-      const S=poly.map(v=>{const iz=1/v[2];return [Wp/2+v[0]*iz*foc, Hp/2-v[1]*iz*foc, iz, v[3]*iz, v[4]*iz, v[5]*iz];});
-      for(let j=1;j+1<S.length;j++) tri(S[0],S[j],S[j+1],fid);
+      // découpe par le plan proche (au lieu de jeter tout le triangle) : cas rare, chemin simple
+      const poly=[0,1,2].map(j=>Array.from(Q.subarray(j*6,j*6+6))), out=[];
+      for(let j=0;j<3;j++){ const A1=poly[j], B1=poly[(j+1)%3], ia=A1[2]>=NEAR, ib=B1[2]>=NEAR;
+        if(ia) out.push(A1);
+        if(ia!==ib){ const t=(NEAR-A1[2])/(B1[2]-A1[2]); out.push(A1.map((x,k)=>x+(B1[k]-x)*t)); }
+      }
+      if(out.length<3) continue;
+      const P=out.map(v=>{const iz=1/v[2];return [Wp/2+v[0]*iz*foc, Hp/2-v[1]*iz*foc, iz, v[3]*iz, v[4]*iz, v[5]*iz];});
+      for(let j=1;j+1<P.length;j++){ S.set(P[0],0); S.set(P[j],6); S.set(P[j+1],12); tri(fid); }
     }
   }
-  function tri(P0,P1,P2,fid){
-    const P=[P0,P1,P2];
-    const area=(P1[0]-P0[0])*(P2[1]-P0[1])-(P1[1]-P0[1])*(P2[0]-P0[0]);
+  function tri(fid){ // triangle projeté dans S (sommets en 0, 6, 12)
+    const x0=S[0],y0=S[1],x1=S[6],y1=S[7],x2=S[12],y2=S[13];
+    const area=(x1-x0)*(y2-y0)-(y1-y0)*(x2-x0);
     if(Math.abs(area)<1e-9) return;
-    const y0=Math.max(0,Math.floor(Math.min(P0[1],P1[1],P2[1]))), y1=Math.min(Hp-1,Math.ceil(Math.max(P0[1],P1[1],P2[1])));
-    if(y0>y1) return;
-    const E=[[1,2],[2,0],[0,1]].map(([j,l])=>{
-      const ax=(P[j][1]-P[l][1])/area, ay=(P[l][0]-P[j][0])/area;
-      return [ax, ay, -(ax*P[j][0]+ay*P[j][1])];
-    });
-    const lin=k=>[E[0][0]*P[0][k]+E[1][0]*P[1][k]+E[2][0]*P[2][k], E[0][1]*P[0][k]+E[1][1]*P[1][k]+E[2][1]*P[2][k], E[0][2]*P[0][k]+E[1][2]*P[1][k]+E[2][2]*P[2][k]];
-    const Zl=lin(2), Rl=lin(3), Gl=lin(4), Bl=lin(5);
-    for(let y=y0;y<=y1;y++){ const yc=y+0.5;
-      let xa=0, xb=Wp-1, vide=false;
-      for(let n=0;n<3;n++){ const ax=E[n][0], r0=E[n][1]*yc+E[n][2];
-        if(Math.abs(ax)<1e-12){ if(r0<-1e-9){vide=true;break;} }
-        else if(ax>0) xa=Math.max(xa,Math.ceil(-r0/ax-0.5)); else xb=Math.min(xb,Math.floor(-r0/ax-0.5));
-      }
-      if(vide||xa>xb) continue;
-      const x0=xa+0.5;
-      let iz=Zl[0]*x0+Zl[1]*yc+Zl[2], cr=Rl[0]*x0+Rl[1]*yc+Rl[2], cg=Gl[0]*x0+Gl[1]*yc+Gl[2], cb=Bl[0]*x0+Bl[1]*yc+Bl[2], id=y*Wp+xa;
+    const ya=Math.max(0,Math.floor(Math.min(y0,y1,y2))), yb=Math.min(Hp-1,Math.ceil(Math.max(y0,y1,y2)));
+    if(ya>yb) return;
+    // fonctions d'arête (coordonnées barycentriques) : poids du sommet n = an·x + bn·y + cn
+    const a0=(y1-y2)/area, b0=(x2-x1)/area, c0=-(a0*x1+b0*y1);
+    const a1=(y2-y0)/area, b1=(x0-x2)/area, c1=-(a1*x2+b1*y2);
+    const a2=(y0-y1)/area, b2=(x1-x0)/area, c2=-(a2*x0+b2*y0);
+    const lin=k=>{ const v0=S[k],v1=S[6+k],v2=S[12+k]; LB[0]=a0*v0+a1*v1+a2*v2; LB[1]=b0*v0+b1*v1+b2*v2; LB[2]=c0*v0+c1*v1+c2*v2; };
+    lin(2); const Za=LB[0],Zb=LB[1],Zc=LB[2];
+    lin(3); const Ra=LB[0],Rb=LB[1],Rc=LB[2];
+    lin(4); const Ga=LB[0],Gb=LB[1],Gc=LB[2];
+    lin(5); const Ba=LB[0],Bb=LB[1],Bc=LB[2];
+    for(let y=ya;y<=yb;y++){ const yc=y+0.5;
+      let xa=0, xb=Wp-1, r0;
+      r0=b0*yc+c0; if(Math.abs(a0)<1e-12){ if(r0<-1e-9) continue; } else if(a0>0){ const q=Math.ceil(-r0/a0-0.5); if(q>xa) xa=q; } else { const q=Math.floor(-r0/a0-0.5); if(q<xb) xb=q; }
+      r0=b1*yc+c1; if(Math.abs(a1)<1e-12){ if(r0<-1e-9) continue; } else if(a1>0){ const q=Math.ceil(-r0/a1-0.5); if(q>xa) xa=q; } else { const q=Math.floor(-r0/a1-0.5); if(q<xb) xb=q; }
+      r0=b2*yc+c2; if(Math.abs(a2)<1e-12){ if(r0<-1e-9) continue; } else if(a2>0){ const q=Math.ceil(-r0/a2-0.5); if(q>xa) xa=q; } else { const q=Math.floor(-r0/a2-0.5); if(q<xb) xb=q; }
+      if(xa>xb) continue;
+      const xs=xa+0.5;
+      let iz=Za*xs+Zb*yc+Zc, cr=Ra*xs+Rb*yc+Rc, cg=Ga*xs+Gb*yc+Gc, cb=Ba*xs+Bb*yc+Bc, id=y*Wp+xa;
       for(let x=xa;x<=xb;x++,id++){
         if(iz>zb[id]){ zb[id]=iz; idb[id]=fid; const q=id<<2, zz=1/iz; px[q]=cr*zz; px[q+1]=cg*zz; px[q+2]=cb*zz; }
-        iz+=Zl[0]; cr+=Rl[0]; cg+=Gl[0]; cb+=Bl[0];
+        iz+=Za; cr+=Ra; cg+=Ga; cb+=Ba;
       }
     }
   }
