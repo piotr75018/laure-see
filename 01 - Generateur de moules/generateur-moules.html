@@ -130,6 +130,11 @@ tr.sec td{padding:22px 0 8px;color:var(--ink);font-size:11px;letter-spacing:var(
     <label><span>Côté de la barre (mm)<small>section carrée, à mesurer au pied à coulisse</small></span><input id="ba" type="number" step="0.1" min="10" value="30"></label>
   </fieldset>
   <fieldset class="si-plaque">
+    <legend>insert fileté M4 · posé à chaud</legend>
+    <label><span>Diamètre du trou (mm)<small>voir la fiche des inserts : un peu moins que leur diamètre extérieur</small></span><input id="di" type="number" step="0.1" min="4.5" value="5.6"></label>
+    <label><span>Longueur de l'insert (mm)</span><input id="li" type="number" step="0.1" min="3" value="8.1"></label>
+  </fieldset>
+  <fieldset class="si-plaque">
     <legend>aimant · vissé au mur</legend>
     <label><span>Diamètre (mm)</span><input id="ad" type="number" step="0.5" min="5" value="25"></label>
     <label><span>Hauteur hors du mur (mm)<small>vis serrée, à mesurer</small></span><input id="ah" type="number" step="0.1" min="1" value="7"></label>
@@ -385,22 +390,11 @@ function insert(){
   ];
   return {tris:toFloor(voxelMesh(ops)), ep:Ht};
 }
-/* --- Pige de niveau : se pose à cheval sur une règle, sa pointe indique le niveau du plâtre --- */
-function pige(p){
-  const s=p.e+p.jeu, w=5, drop=(p.Hr-p.T)*10, L=25;
-  const ops=[
-    box(-w-L-w, s+w, 0, w, 0, 12),          // barre supérieure
-    box(-w, 0, -15, 0, 0, 12),              // jambe côté moule
-    box(s, s+w, -15, 0, 0, 12),             // jambe extérieure
-    box(-w-L-w, -w-L, -drop, 0, 0, 12),     // doigt jusqu'au niveau du plâtre
-  ];
-  return toFloor(voxelMesh(ops)); // profil dans XY, épaisseur 12 mm en Z : s'imprime à plat
-}
 /* --- Accroche par aimants : barre d'appui en acier, 2 potences, 1 contre-forme ---
    Une barre d'acier pleine, de section carrée, traverse le moule parallèlement à la règle HAUT. Elle repose sur deux
    potences identiques, posées à cheval sur les règles de gauche et de droite comme des cavaliers, et libres d'y coulisser
    (celle de droite est la même pièce tournée d'un demi-tour). La contre-forme est un fourreau qui coulisse sur la barre ;
-   une vis papillon M5 la plaque sous la barre : le dessous de la barre donne la hauteur, la pièce ne peut ni tourner
+   une vis papillon M4, vissée dans un insert fileté posé à chaud, la plaque sous la barre : le dessous de la barre donne la hauteur, la pièce ne peut ni tourner
    (barre carrée) ni flotter. Sous le fourreau, une cloche descend jusqu'à la bordure (son dessous = niveau de coulée),
    puis le relief moule le creux du plat d'acier : appui plat sur le pourtour, cuvette à colle au centre, fond en pointe
    douce qui chasse l'air vers les bords. */
@@ -409,19 +403,23 @@ const ACC={jeu:0.5, appui:3, cuv:1.5, depouille:3, tf:2, rebord:3,
   // fourreau fermé autour de la barre : un trou carré simple
   wo:5, wi:4, Do:20, tp:6, pw:5, pj:10, rond:3, rB:1.6, kE:1.2, kI:2,
   // contre-forme (repère : x le long de la barre, y en travers, z depuis la table)
-  jb:0.4, wS:4, wB:4, wT:10, kS:4, kBord:2, vis:5.5, ecrouS:8.4, ecrouE:4.4};
+  jb:0.4, wS:4, wB:4, wT:10, kS:4, kBord:2,
+  // vis papillon M4 dans un insert fileté laiton posé au fer à souder : trou de passage de la vis sous l'insert
+  passage:4.5};
+// trou en goutte d'eau (a, b dans le plan du trou ; b = le haut à l'impression) : s'imprime sans support
+function goutte(a,b,r){ return Math.min(Math.hypot(a,b)-r, Math.max((Math.abs(a)+Math.abs(b)-r*Math.SQRT2)*Math.SQRT1_2,-b)); }
 function potenceGeo(p){
   const C=ACC, s=p.e+p.jeu, zr=p.Hr*10, zl=p.T*10, zbar=zr+C.tp, a=p.ba, h=a/2+C.jb;
-  const zh=zbar+a+C.jb, ztop=zh+C.pj, Di=Math.max(0,Math.min(12,zr-zl-3)), uc=(-s-C.wo+C.wi)/2;
+  const pj=Math.max(C.pj,p.li+3), zh=zbar+a+C.jb, ztop=zh+pj, Di=Math.max(0,Math.min(12,zr-zl-3)), uc=(-s-C.wo+C.wi)/2;
   const vf=h+C.pw;                                               // face avant : une paroi de même épaisseur que le dos
-  return {s,zr,zbar,zh,ztop,h,vf,Di,uc, bounds:[-s-C.wo-1,C.wi+1,-h-C.pw-1,vf+1,zr-C.Do-1,ztop+1],
+  return {s,zr,zbar,zh,ztop,h,vf,Di,uc,di:p.di,li:p.li, bounds:[-s-C.wo-1,C.wi+1,-h-C.pw-1,vf+1,zr-C.Do-1,ztop+1],
     taille:[s+C.wo+C.wi, vf+h+C.pw, ztop-(zr-C.Do)]};
 }
 /* La barre passe dans un fourreau fermé qui l'enveloppe sur ses quatre faces : posée sur le fond, elle est serrée par
-   une vis papillon M5 qui traverse le dessus (écrou glissé dans une fente). Dessous, la potence reprend la forme du cavalier : contour arrondi, bas des
+   une vis papillon M4 vissée dans un insert fileté posé à chaud dans le dessus. Dessous, la potence reprend la forme du cavalier : contour arrondi, bas des
    pattes arrondi, entrée de rainure adoucie, patte intérieure courte qui reste hors du plâtre. */
 function potenceSDF(g){
-  const C=ACC, {s,zr,zbar,zh,ztop,h,vf,Di,uc}=g, rh=C.vis/2, zn=zh+C.pj/2;
+  const C=ACC, {s,zr,zbar,zh,ztop,h,vf,Di,uc,di,li}=g;
   return (u,v,z)=>{
     const d2=sdRect2(u,v,-s-C.wo,C.wi,-h-C.pw,vf,C.rond);
     const a=d2+C.rB, b=(zr-C.Do)-z+C.rB;
@@ -429,10 +427,9 @@ function potenceSDF(g){
     d=smax(d,-sdBox3(u,v,z,-s,0,-1e3,1e3,-1e3,zr),C.kE);              // rainure de la règle
     d=smax(d,-sdBox3(u,v,z,0,1e3,-1e3,1e3,-1e3,zr-Di),C.kI);          // patte intérieure courte, hors du plâtre
     d=smax(d,-sdBox3(u,v,z,-1e3,1e3,-h,h,zbar,zh),C.kE);              // passage de la barre : trou carré, entrées adoucies
-    // vis : trou en goutte d'eau (pointe vers le haut à l'impression), écrou glissé par le bord ouvert de la mâchoire
-    const du=u-uc, cercle=Math.hypot(du,v)-rh, goutte=Math.max((Math.abs(du)+Math.abs(v)-rh*Math.SQRT2)*Math.SQRT1_2,-v);
-    d=Math.max(d,-Math.max(Math.min(cercle,goutte),zh-1-z,z-ztop-1));
-    d=Math.max(d,-sdBox3(u,v,z,uc-C.ecrouS/2,uc+C.ecrouS/2,-C.ecrouS/Math.sqrt(3),vf+1,zn-C.ecrouE/2,zn+C.ecrouE/2));
+    // dessus : logement de l'insert M4, puis passage de la vis jusqu'à la barre (gouttes d'eau, pointe vers le haut à l'impression)
+    const du=u-uc;
+    d=Math.max(d,-Math.min(Math.max(goutte(du,v,di/2),ztop-li-0.5-z,z-ztop-1), Math.max(goutte(du,v,C.passage/2),zh-1-z,z-ztop-1)));
     return d;
   };
 }
@@ -447,14 +444,14 @@ function contreFormeGeo(p,r){
   const C=ACC, a=p.ba, zbar=p.Hr*10+C.tp, zl=p.T*10, ta=Math.tan(C.depouille*Math.PI/180);
   const hx0=r.creuxX/2, hy0=r.creuxY/2, P=r.P, zb=zl-P;
   const hxT=hx0+P*ta, cy=hy0+P*ta+C.rebord, zft=zl+C.tf;
-  const ys=a/2+C.jb+C.wS, zs0=zbar-C.wB, zs1=zbar+a+C.jb+C.wT, zn=zbar+a+C.jb+C.wT/2;
-  return {a,zbar,zl,ta,hx0,hy0,P,zb,hxT,cy,zft,ys,zs0,zs1,zn,rr:r.rCreux,
+  const ys=a/2+C.jb+C.wS, zs0=zbar-C.wB, zs1=zbar+a+C.jb+Math.max(C.wT,p.li+3);
+  return {a,zbar,zl,ta,hx0,hy0,P,zb,hxT,cy,zft,ys,zs0,zs1,rr:r.rCreux,di:p.di,li:p.li,
     bounds:[-hxT-1,hxT+1,-Math.max(ys,cy)-1,Math.max(ys,cy)+1,zb-C.cuv-1,zs1+1],
     long:2*hxT, large:2*Math.max(ys,cy), haut:zs1-(zb-C.cuv)};
 }
 function contreFormeSDF(g){
-  const C=ACC, {a,zbar,ta,hx0,hy0,zb,zl,hxT,cy,zft,ys,zs0,zs1,zn,rr}=g;
-  const hxI=hx0-C.appui, hyI=hy0-C.appui, ramp=Math.max(1,Math.min(hxI,hyI)), rh=C.vis/2, dy=Math.abs(ys-cy)||1;
+  const C=ACC, {a,zbar,ta,hx0,hy0,zb,zl,hxT,cy,zft,ys,zs0,zs1,rr,di,li}=g;
+  const hxI=hx0-C.appui, hyI=hy0-C.appui, ramp=Math.max(1,Math.min(hxI,hyI)), dy=Math.abs(ys-cy)||1;
   return (x,y,z)=>{
     const bx=Math.abs(x)-hxT;                                                    // bouts plans
     const four=Math.max(sdRect2(y,z,-ys,ys,zs0,zs1,C.rond),bx);                 // fourreau autour de la barre
@@ -469,10 +466,8 @@ function contreFormeSDF(g){
     let d=smin(four,smin(Math.min(cloche,bord),relief,C.kBord),C.kS);           // arête du creux arrondie
     d=Math.max(d,bx);
     d=smax(d,-sdBox3(x,y,z,-1e3,1e3,-a/2-C.jb,a/2+C.jb,zbar,zbar+a+C.jb),C.kE*0.5); // passage de la barre
-    // vis papillon M5 au milieu du dessus : trou en goutte d'eau (pointe vers le haut à l'impression), écrou glissé par le bout
-    const cercle=Math.hypot(x,y)-rh, goutte=Math.max((Math.abs(x)+Math.abs(y)-rh*Math.SQRT2)*Math.SQRT1_2,-x);
-    d=Math.max(d,-Math.max(Math.min(cercle,goutte),zbar+a-z,z-zs1-1));
-    d=Math.max(d,-sdBox3(x,y,z,-C.ecrouS/Math.sqrt(3),hxT+1,-C.ecrouS/2,C.ecrouS/2,zn-C.ecrouE/2,zn+C.ecrouE/2));
+    // vis papillon M4 au milieu du dessus : logement de l'insert, puis passage de la vis (pointe vers le haut à l'impression = +x)
+    d=Math.max(d,-Math.min(Math.max(goutte(y,x,di/2),zs1-li-0.5-z,z-zs1-1), Math.max(goutte(y,x,C.passage/2),zbar+a-z,z-zs1-1)));
     return d;
   };
 }
@@ -529,7 +524,7 @@ function params(){
     ep:val("ep"),pm:val("pm"),bx:val("bx"),by:val("by"),jeu:val("jeu"),dep:val("dep"),
     bv:val("bv"),bu:val("bu"),jt:val("jt"),
     sa:document.getElementById("sa").value, na:document.getElementById("na").value, da:val("da"),
-    pl:val("pl"),ph:val("ph"),pe:val("pe"),pr:val("pr"),ad:val("ad"),ah:val("ah"),af:val("af"),as:val("as"),ba:val("ba")};
+    pl:val("pl"),ph:val("ph"),pe:val("pe"),pr:val("pr"),ad:val("ad"),ah:val("ah"),af:val("af"),as:val("as"),ba:val("ba"),di:val("di"),li:val("li")};
 }
 // part de la force annoncée qui retient la plaque en glissement (aimant chargé de côté, sur une tôle mince) : estimation prudente
 const GLISSE=0.15, SECU=2;
@@ -643,7 +638,7 @@ function update(){
     ["Cavaliers",`4, posés sur les angles, dos en haut : chaque règle traverse un cavalier et vient buter contre la suivante`],
     ["Serre-joints",`4, couchés : le bec (${fmt(p.bu)} × ${fmt(p.bv)} mm) dans le trou du cavalier et de la règle, la mâchoire contre la paroi extérieure du cavalier. En serrant, l'angle est bloqué et fermé.`],
     ["Plateau",`surface plane d'au moins <b>${fmt(Math.ceil(r.plateauX))} × ${fmt(Math.ceil(r.plateauY))} cm</b> (table ou panneau mélaminé)`],
-    ["Hauteur de coulée",`le plâtre arrive à <b>${fmt(p.Hr-p.T)} cm sous le haut des règles</b> (${r.sys==="plaque"&&r.nAcc?"il effleure le dessous de la bordure des contre-formes et la pointe de la pige":"pointe de la pige"}) · épaisseur max. avec ce kit : ${fmt(r.Tmax)} cm`],
+    ["Hauteur de coulée",`le plâtre arrive à <b>${fmt(p.Hr-p.T)} cm sous le haut des règles</b> (${r.sys==="plaque"&&r.nAcc?"il effleure le dessous de la bordure de la contre-forme":"à repérer au crayon sur les règles, mesuré depuis la table"}) · épaisseur max. avec ce kit : ${fmt(r.Tmax)} cm`],
     ["§","3 · plâtre"],
     ["Volume de la plaque",`${fmt(r.vol/1000,2)} litre(s)`],
     ["Plâtre en poudre",`<b>${fmt(r.platre/1000,2)} kg</b> (marge de ${fmt(p.pm,0)} % incluse)`],
@@ -661,9 +656,9 @@ function update(){
         ["Aimants",`<b>${r.nAcc}</b> aimant${r.nAcc>1?"s":""} à visser Ø ${fmt(p.ad)} mm, ${fmt(p.ah)} mm hors du mur une fois vissé${r.nAcc>1?"s":""}`],
         ["Creux moulé",`fond de <b>${fmt(r.creuxX)} × ${fmt(r.creuxY)} mm</b> (dépouille de ${ACC.depouille}°), appui du plat à <b>${fmt(r.P)} mm</b> de profondeur sur un pourtour de ${ACC.appui} mm, cuvette à colle de ${fmt(ACC.cuv)} mm au centre · il reste ${fmt(r.reste)} mm de plâtre dessous`],
         ["Barre d'appui",`acier plein carré de <b>${fmt(p.ba)} mm</b>, bien droit : au moins ${fmt(r.barreMin)} cm pour ce format, <b>${fmt(r.barreKit,0)} cm</b> pour tous les formats du kit (≈ ${fmt(r.barreKg,1)} kg)`],
-        ["Potences",`2, identiques (la seconde tournée d'un demi-tour). La barre passe dans leur fourreau fermé, qui l'enveloppe sur ses quatre faces : posée sur le fond, elle est serrée par une <b>vis papillon M5 × 20</b> (écrou M5 glissé dans la fente du dessus). Barre, potences et contre-forme forment un seul pont, qui se pose d'un bloc sur le moule : une potence à cheval sur la règle de gauche, l'autre sur celle de droite.`],
+        ["Potences",`2, identiques (la seconde tournée d'un demi-tour). La barre passe dans leur fourreau fermé, qui l'enveloppe sur ses quatre faces : posée sur le fond, elle est serrée par une <b>vis papillon M4 × 20</b>, vissée dans un insert fileté M4 posé à chaud dans le dessus. Barre, potences et contre-forme forment un seul pont, qui se pose d'un bloc sur le moule : une potence à cheval sur la règle de gauche, l'autre sur celle de droite.`],
         ["Réglage du pont",`vis desserrées, poser le pont sur les règles, faire coulisser les potences sur la barre jusqu'à ce qu'elles chevauchent les règles, puis serrer. Faire glisser le pont le long des règles : axe de la barre à <b>${fmt(r.dAcc)} cm</b> du bord du haut, soit <b>${fmt(r.dAcc-p.ba/20)} cm</b> entre la règle HAUT et le bord le plus proche de la barre, mesurés à chaque bout`],
-        ["Contre-forme",`1, enfilée sur la barre et centrée : <b>${fmt(bout)} cm</b> entre chaque bout et la règle de gauche ou de droite. Serrer sa <b>vis papillon M5 × 20</b> (écrou M5 glissé dans la fente du dessus) : la contre-forme se plaque sous la barre et ne peut plus flotter. Démoulant sur le relief.`],
+        ["Contre-forme",`1, enfilée sur la barre et centrée : <b>${fmt(bout)} cm</b> entre chaque bout et la règle de gauche ou de droite. Serrer sa <b>vis papillon M4 × 20</b> (insert fileté M4 posé à chaud dans le dessus) : la contre-forme se plaque sous la barre et ne peut plus flotter. Démoulant sur le relief.`],
         ["Retrait","quand le plâtre a pris (il chauffe puis refroidit) : soulever le pont d'un bloc (barre, potences et contre-forme), bien droit, avant de démonter les règles. On peut le laisser réglé pour la plaque suivante du même format."],
         ["Collage",`une fois le plâtre <b>sec</b> (plusieurs jours) : dépoussiérer, remplir la cuvette de colle (époxy bicomposant ou mastic-colle MS polymère), presser le plat à fond sur l'appui, essuyer. Contrôle : un aimant posé sur le plat doit dépasser du dos de ${fmt(p.as)} mm (une règle posée en travers bascule à peine).`],
         ["§","5 · au mur"],
@@ -685,10 +680,9 @@ function update(){
     ["calibrage","Pièce de calibrage · <b>à imprimer en premier</b>",`Mêmes réglages et même sens que les cavaliers. Rainures de ${fmt(p.e+0.1)} à ${fmt(p.e+0.5)} mm et trous du bec de ${fmt(p.bv+0.1)} × ${fmt(p.bu+0.1)} à ${fmt(p.bv+0.4)} × ${fmt(p.bu+0.4)} mm. Le chiffre gravé est le jeu en dixièmes de mm : prenez la rainure la plus serrée qui glisse sur la règle sans forcer, et le trou le plus serré où le bec entre, puis reportez ces jeux dans « Jeu des rainures » et « Jeu du trou ».`,true],
     ["cavalier","Cavalier d'angle · <b>×4</b>",`Forme adoucie. Tient deux règles à l'équerre et reçoit le bec du serre-joint. Imprimer tel quel (dos sur le plateau, rainures vers le haut), sans support. Rainures de ${fmt(p.e+p.jeu)} mm pour règles de ${fmt(p.e)} mm, trou de ${fmt(r.trouV)} × ${fmt(r.trouU)} mm. Le fichier fait environ 17 Mo, le calcul prend quelques secondes.`,true],
     ["cavalier2","Cavalier d'angle · <b>2 jeux d'essai</b> (serré et large)",`Deux fichiers pour être sûr que ça s'ajuste : <b>serré</b> = jeu des rainures ${fmt(Math.max(0,p.jeu-0.1),1)} mm et jeu du trou ${fmt(Math.max(0,p.jt-0.1),1)} mm, <b>large</b> = ${fmt(p.jeu+0.1,1)} mm et ${fmt(p.jt+0.1,1)} mm. Imprimez un cavalier de chaque, gardez celui qui glisse sur la règle sans forcer et sans jeu visible, puis reportez ses jeux dans les champs du formulaire. Le navigateur peut demander d'autoriser deux téléchargements.`,true],
-    ["pige","Pige de niveau · <b>×1 ou 2</b>",`À cheval sur une règle, sa pointe descend à ${fmt(p.Hr-p.T)} cm : coulez jusqu'à ce que le plâtre l'effleure. Imprimer à plat.`,true],
     ...(r.sys==="plaque" ? [
-      ["potence","Potence d'appui · <b>×2</b>",`À cheval sur les règles de gauche et de droite, elle serre la barre d'acier dans un fourreau fermé. Rainure de ${fmt(p.e+p.jeu)} mm, passage pour barre de ${fmt(p.ba)} mm ; pour des règles de ${fmt(p.Hr)} cm et une plaque de ${fmt(p.T)} cm. Imprimer telle quelle, couchée sur le flanc, sans support : le dessus du trou carré se fait en pont, que le PETG franchit sans peine.`, r.nAcc>0],
-      ["contreforme","Contre-forme coulissante · <b>×1</b>", r.cf? `Fourreau pour barre de ${fmt(p.ba)} mm ; moule un creux de ${fmt(r.creuxX)} × ${fmt(r.creuxY)} mm, appui à ${fmt(r.P)} mm, pour une plaque de ${fmt(p.T)} cm et des règles de ${fmt(p.Hr)} cm : à réimprimer si l'un de ces chiffres, le plat d'acier ou l'aimant change. ${fmt(r.cf.long,0)} × ${fmt(r.cf.large,0)} × ${fmt(r.cf.haut,0)} mm. S’imprime debout, un bout sur le plateau, sans support, PETG ; une bordure d’adhérence (brim) est conseillée. Le calcul prend quelques secondes.` : "Aucune accroche demandée.", r.nAcc>0 && r.cfOK],
+      ["potence","Potence d'appui · <b>×2</b>",`À cheval sur les règles de gauche et de droite, elle serre la barre d'acier dans un fourreau fermé. Rainure de ${fmt(p.e+p.jeu)} mm, passage pour barre de ${fmt(p.ba)} mm ; pour des règles de ${fmt(p.Hr)} cm et une plaque de ${fmt(p.T)} cm. Imprimer telle quelle, couchée sur le flanc, sans support : le dessus du trou carré se fait en pont, que le PETG franchit sans peine. Puis poser au fer à souder un insert fileté M4 dans le trou du dessus (Ø ${fmt(p.di)} mm).`, r.nAcc>0],
+      ["contreforme","Contre-forme coulissante · <b>×1</b>", r.cf? `Fourreau pour barre de ${fmt(p.ba)} mm ; moule un creux de ${fmt(r.creuxX)} × ${fmt(r.creuxY)} mm, appui à ${fmt(r.P)} mm, pour une plaque de ${fmt(p.T)} cm et des règles de ${fmt(p.Hr)} cm : à réimprimer si l'un de ces chiffres, le plat d'acier ou l'aimant change. ${fmt(r.cf.long,0)} × ${fmt(r.cf.large,0)} × ${fmt(r.cf.haut,0)} mm. S’imprime debout, un bout sur le plateau, sans support, PETG ; une bordure d’adhérence (brim) est conseillée. Puis poser au fer à souder un insert fileté M4 dans le trou du dessus (Ø ${fmt(p.di)} mm). Le calcul prend quelques secondes.` : "Aucune accroche demandée.", r.nAcc>0 && r.cfOK],
     ] : [["insert",`Insert d'accroche · <b>×${r.nAcc||0}</b>`,"Trou de serrure noyé dans le dos de la plaque. PETG de préférence, 100 % de remplissage. Imprimer tel quel.",r.nAcc>0]]),
     ["cadre","Cadre d'une pièce (petits formats)",r.cadreOK?`Remplace règles, cavaliers et serre-joints pour ce format : ${fmt(r.cadreX,0)} × ${fmt(r.cadreY,0)} mm, dépouille ${fmt(p.dep)}°.`:`Ne tient pas sur le plateau (${fmt(r.cadreX,0)} × ${fmt(r.cadreY,0)} mm nécessaires) : utilisez les règles.`,r.cadreOK],
   ];
@@ -705,7 +699,6 @@ function exporter(k){
     v.forEach(([nom,dj],i)=>setTimeout(()=>{ const q=Object.assign({},p,{jeu:Math.max(0,p.jeu+dj),jt:Math.max(0,p.jt+dj)});
       telecharger(cavalier(q),`cavalier-angle_essai-${nom}_jeu-${String(q.jeu.toFixed(1)).replace(".",",")}_trou-${String(q.jt.toFixed(1)).replace(".",",")}.stl`); },i*2500));
   }
-  if(k==="pige") telecharger(pige(p),`pige-niveau_regles-${p.Hr}cm_plaque-${p.T}cm.stl`);
   if(k==="insert") telecharger(insert().tris,`insert-accroche-trou-de-serrure.stl`);
   if(k==="potence") telecharger(potence(p),`potence-appui_regle-${String(p.e).replace(".",",")}mm_regles-${String(p.Hr).replace(".",",")}cm_plaque-${String(p.T).replace(".",",")}cm_x2.stl`);
   if(k==="contreforme"){ const r=calc(p), c=v=>String(v).replace(".",",");
@@ -734,7 +727,7 @@ function etapes(p,r){
     [2.0,`Les 4 règles alu glissent en moulinet jusqu'aux cotes intérieures : <b>${fmt(p.W)} × ${fmt(p.H)} cm</b>.`],
     [1.6,`Les 4 cavaliers se posent sur les angles, dos en haut. Vérifier l'équerre : diagonales = <b>${fmt(r.diag)} cm</b>.`],
     [2.0,`On serre les 4 serre-joints couchés : le bec dans le trou du cavalier et de la règle, la mâchoire contre le cavalier. Boudin de pâte à modeler au pied des règles, démoulant sur les faces intérieures.`],
-    [2.6,`Coulée : <b>${fmt(r.platre/1000,2)} kg de plâtre</b> dans <b>${fmt(r.eau/1000,2)} L d'eau</b>, jusqu'à la pointe de la pige (<b>${fmt(p.T)} cm</b>).`],
+    [2.6,`Coulée : <b>${fmt(r.platre/1000,2)} kg de plâtre</b> dans <b>${fmt(r.eau/1000,2)} L d'eau</b>, jusqu'à <b>${fmt(p.T)} cm</b> de haut (${fmt(p.Hr-p.T)} cm sous le haut des règles).`],
     [1.6, r.nAcc?`Plâtre crémeux : on enfonce <b>${r.nAcc} insert${r.nAcc>1?"s":""}</b> à ${fmt(r.dAcc)} cm de la règle HAUT, encoche vers le haut.`:`Pas d'insert d'accroche : on laisse prendre.`],
     [1.8,`Après la prise : on desserre les serre-joints, on retire les cavaliers et on écarte les règles.`],
     [2.2,`On retourne la plaque et on décolle la feuille : l'image est <b>à l'endroit</b>. Plaque ≈ ${fmt(r.poids,1)} kg.`],
@@ -752,11 +745,10 @@ function animFrame(){
   const [i,k0]=etat(A.t), k=ease(k0);
   const ph=(n)=> i<n?0 : i>n?1 : k;          // 0 avant l'étape n, monte pendant, 1 après
   const rivesIn=ph(1), cav=ph(2)*(1-ph(6)), joint=ph(3)*(1-ph(6)), serre=ph(3)*(1-ph(6)), platre=ph(4), ins=ph(5), ouvre=ph(6), flip=ph(7);
-  const pige= i===4 ? Math.min(1,k0*4)*(k0>0.85?(1-k0)/0.15:1) : 0;
   const pot= r.sys==="plaque" ? (i<3?0 : i===3? ease(Math.max(0,k0-0.5)*2) : i===5? 1-k : i>5?0:1) : 0;
   const W=p.W, H=p.H, loin=Math.max(W,H)*0.6+10;
   const decal=(1-rivesIn)*loin + ouvre*(OV+3);
-  rendu3d(p,r,{rivesIn,cav,joint,serre,platre,ins:r.sys==="plaque"?0:ins,pot,ouvre,flip,pige,decal,i,k0});
+  rendu3d(p,r,{rivesIn,cav,joint,serre,platre,ins:r.sys==="plaque"?0:ins,pot,ouvre,flip,decal,i,k0});
 
   document.getElementById("aNum").textContent=`${i+1}/${A.steps.length}`;
   document.getElementById("aTxt").innerHTML=A.steps[i][1];
@@ -768,7 +760,7 @@ const V3={yaw:-2.2,pitch:0.62,zoom:1,drag:null,cav:null,cavKey:"",sj:null,place:
 const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
 // DA de Laure : l'interface reste en noir, blancs et gris ; seule l'image imprimée a de la couleur
 const COL={table:hex("#e2e0db"),feuille:hex("#ffffff"),rive:hex("#c9c9c6"),cav:hex("#2f2f2f"),platre:hex("#fbfaf7"),
-  joint:hex("#9e9e98"),pige:hex("#111111"),ins:hex("#2f2f2f"),serre:hex("#7d7d7d"),barre:hex("#6b6b69")};
+  joint:hex("#9e9e98"),ins:hex("#2f2f2f"),serre:hex("#7d7d7d"),barre:hex("#6b6b69")};
 const G=[hex("#9fb8a5"),hex("#e8ebe6"),hex("#9a9a96")];
 function imgCol(u,v){ // dégradé de l'image (u gauche→droite, v haut→bas, vue à l'endroit)
   const t=Math.max(0,Math.min(1,(u+v)/2));
@@ -814,7 +806,7 @@ function rendu3d(p,r,st){
     for(const [ox,oy,q] of coins) ajout(V3.sj,COL.serre,null,angle(ox,oy,q,z0),`sj|${key}|${ox}|${oy}|${q}|${z0}`); }
   // barre d'appui sur 2 potences (règles de gauche et de droite) et contre-forme centrée sur la barre
   if(st.pot>0.02 && r.cf){
-    const kp=JSON.stringify([p.e,p.jeu,p.Hr,p.T,p.ba]), kc=JSON.stringify([p.ba,p.Hr,p.T,p.pl,p.ph,p.pe,p.pr,p.ah,p.as]);
+    const kp=JSON.stringify([p.e,p.jeu,p.Hr,p.T,p.ba,p.di,p.li]), kc=JSON.stringify([p.ba,p.Hr,p.T,p.pl,p.ph,p.pe,p.pr,p.ah,p.as,p.di,p.li]);
     if(V3.potKey!==kp){ V3.pot=potence(p,false).map(t=>t.map(q=>q.map(v=>v/10))); V3.potKey=kp; }
     if(V3.cfKey!==kc){ V3.cf=contreForme(p,r,false).map(t=>t.map(q=>q.map(v=>v/10))); V3.cfKey=kc; }
     const up=(1-st.pot)*8, y=H-r.dAcc, a=p.ba/10, zb=(p.Hr*10+ACC.tp)/10;
@@ -835,11 +827,6 @@ function rendu3d(p,r,st){
     if(st.ins>0.02) for(const x of r.xAcc){ const up=(1-st.ins)*5, y=H-r.dAcc;
       ajout(B(x-1.1,x+1.1,y-1.9,y+1.9,zt-0.86+up,zt+0.06+up),COL.ins,null,xf); }
   }
-  // coulée et pige
-  if(st.i===4 && st.k0<0.9){ const zt=0.08+T*st.platre; ajout(B(W*0.35-0.5,W*0.35+0.5,H*0.55-0.5,H*0.55+0.5,zt,Hr+18),COL.platre); }
-  if(st.pige>0.02){ const up=(1-st.pige)*6, y=H/2;
-    for(const [x0,x1,z0,z1] of [[-e-0.5,3,Hr,Hr+0.5],[-e-0.5,-e,Hr-1.5,Hr],[0,0.5,Hr-1.5,Hr],[2.5,3,T+0.08,Hr]])
-      ajout(B(x0,x1,y-0.6,y+0.6,z0+up,z1+up),COL.pige); }
 
   // caméra orbitale
   const span=Math.max(W,H)+2*marge+20, dist=span*1.35/V3.zoom;
